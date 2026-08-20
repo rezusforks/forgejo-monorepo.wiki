@@ -30,7 +30,7 @@ Runs after every merge, before push. Four gates:
 ## `dev-build.yml` — the dev channel
 
 Push to the release branch → multi-arch image (`amd64`+`arm64`) with the tag set from
-[[reference/versioning]]:
+[[reference-versioning]]:
 
 - `X.Y.Z-dev.NNNNNN` — immutable order tag (zero-padded run number)
 - `X.Y.Z-dev-<sha8>` — addressable
@@ -42,7 +42,7 @@ Identity is discovered live from upstream tags (the branch name supplies the lin
 ## `release.yml` — the stable channel
 
 Tag `v*-rezus.*` (or dispatch with a version input) → server image + `fj` binary + chart, all derived from
-the tag ([[how-to/cut-a-release]]). **No per-PR CI lives in this repo** — validation is the merge gates
+the tag ([[how-to-cut-a-release]]). **No per-PR CI lives in this repo** — validation is the merge gates
 plus local checks before PR.
 
 ## Runners and platforms (the interface, not the fleet)
@@ -56,4 +56,4 @@ contract this repo maintains:
 - adding a new execution platform (new OS, accelerator, arch) requires **zero changes here**: runners
   advertising new labels register on the instance side; workflow jobs opt in by label if ever needed
 
-That agnosticism is deliberate — see [[explanation/design-principles]] (data over code).
+That agnosticism is deliberate — see [[explanation-design-principles]] (data over code).

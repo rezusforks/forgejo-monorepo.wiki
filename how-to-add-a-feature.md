@@ -2,7 +2,7 @@
 
 **Task:** add a capability to the distribution in the right place, so it never overlaps existing logic and
 never conflicts with upstream. The placement decision *is* the design; the enforcement behind it is in
-[[explanation/design-principles]].
+[[explanation-design-principles]].
 
 ## 0. Check for overlap first
 
@@ -13,7 +13,7 @@ rg -l '<capability keywords>' staging/ cmd/fj/ charts/forgejo.rezuscloud/
 ```
 
 If something adjacent exists, **extend it** — consolidation beats creation. If unsure what exists, read
-[[reference/repository-map]] first.
+[[reference-repository-map]] first.
 
 ## 1. The placement decision tree
 
@@ -42,7 +42,7 @@ Rules that keep the additive layer clean:
 - **Respect the module boundary.** Code in `staging/src/forgejo.org/fj` imports `forgejo.org/client-go` (via
   the relative staging replace), never the server's internals, never `gitea` packages.
 - **Generate rather than write, when surface is derivable.** API-touching commands come from the swagger
-  template regen ([[tutorials/first-change]], step 2). Hand-written API plumbing drifts from the server.
+  template regen ([[tutorials-first-change]], step 2). Hand-written API plumbing drifts from the server.
 
 ## 3. New staging module (only for a genuinely new artifact type)
 
@@ -80,11 +80,11 @@ Nothing ships until it's part of a build the workflows actually run:
 |---|---|---|
 | server image | `dev-build.yml` / `release.yml` from `Dockerfile(.rootless)` | automatic — root module |
 | `fj` binary | `release.yml` from `./cmd/fj` | automatic — staging + cmd |
-| chart | `release.yml` packaging `charts/forgejo` | overlay values only, via [[how-to/re-vendor-the-chart]] |
+| chart | `release.yml` packaging `charts/forgejo` | overlay values only, via [[how-to-re-vendor-the-chart]] |
 
 ## 6. Before you PR
 
-- local gates green (the four from `sync-validate.sh` — [[tutorials/first-change]], step 3)
+- local gates green (the four from `sync-validate.sh` — [[tutorials-first-change]], step 3)
 - `RZ/` commit prefix, issue reference
 - if you added coupling across components, it must be intended and documented
-  ([[explanation/architecture]], boundaries)
+  ([[explanation-architecture]], boundaries)

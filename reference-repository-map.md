@@ -27,7 +27,7 @@ data in `sync.yml`'s `ROWS`, never properties of these paths.
 | `cmd/fj/` | `fj` binary entrypoint — root module; imports `forgejo.org/fj/pkg/cmd` (analogue of `cmd/kubectl`) |
 | `charts/forgejo/` | vendored upstream `forgejo-helm` chart (drop-in; deltas: image repo, appVersion, chart version) |
 | `charts/forgejo.rezuscloud/` | Rezuscloud overlay: `REZUSCLOUD.md`, `values-rc-testing.yaml` |
-| `distributions/` | **intentionally empty** — used to hold hand-edited version `.env` files, removed by the upstream-identity versioning change ([[reference/versioning]]) |
+| `distributions/` | **intentionally empty** — used to hold hand-edited version `.env` files, removed by the upstream-identity versioning change ([[reference-versioning]]) |
 | `docs/arch/` | RIG / SCIP code-graph artifacts — consumed by architecture/review tooling, not by the build |
 
 ## Branches
@@ -38,5 +38,5 @@ data in `sync.yml`'s `ROWS`, never properties of these paths.
 | `conflict/<theirs>-<date>` | transient, created by sync on conflicts; resolved via PR, then absorbed |
 | feature branches (`rz/…`) | normal development; merge into the release branch |
 
-Component responsibilities and boundaries: [[reference/components]]. Why the tree is shaped this way:
-[[explanation/architecture]].
+Component responsibilities and boundaries: [[reference-components]]. Why the tree is shaped this way:
+[[explanation-architecture]].

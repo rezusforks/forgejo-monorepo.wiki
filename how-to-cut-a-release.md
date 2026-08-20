@@ -1,6 +1,6 @@
 # How-to — cut a release
 
-**Task:** produce stable, versioned artifacts (image + `fj` binary + chart). Read [[reference/versioning]]
+**Task:** produce stable, versioned artifacts (image + `fj` binary + chart). Read [[reference-versioning]]
 first — the grammar and channel model live there; this page is the procedure.
 
 ## TL;DR — you usually don't
@@ -39,13 +39,13 @@ gh release view vX.Y.Z-rezus.N
 ```
 
 There is no version file to edit anywhere — `distributions/` is intentionally empty (its history is the
-cautionary tale; [[reference/versioning]]).
+cautionary tale; [[reference-versioning]]).
 
 ## Notes for channel consumers
 
 - Consumers tracking the dev channel match on the release-line prefix (`X.Y.Z-dev.NNNNNN`); that prefix moves
-  only in the coordinated major transition ([[how-to/keep-the-fork-updated]], add-a-row). Pinning to a stable
-  tag instead is always available — see [[how-to/test-a-build]] for chart consumption patterns.
+  only in the coordinated major transition ([[how-to-keep-the-fork-updated]], add-a-row). Pinning to a stable
+  tag instead is always available — see [[how-to-test-a-build]] for chart consumption patterns.
 - Any `X.Y.Z-dev-<sha8>` tag is addressable, so mid-channel pinning/rollback needs no release.
 
 ## Hard rules

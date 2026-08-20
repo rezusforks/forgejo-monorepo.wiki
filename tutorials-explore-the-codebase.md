@@ -71,7 +71,7 @@ grep -E 'forgejo.org/(client-go|fj)' go.mod
 ```
 
 These lines are the fork's **patch signatures**: `.github/fork/sync-validate.sh` fails loudly if an upstream
-merge drops them. Every patched upstream file must have such a signature ([[how-to/add-a-feature]]).
+merge drops them. Every patched upstream file must have such a signature ([[how-to-add-a-feature]]).
 
 ## 5. Meet the chart layer
 
@@ -99,15 +99,15 @@ cat .github/fork/sync-validate.sh    # the invariant gates run after every upstr
 - `release.yml` — tag-triggered only: builds the stable image + `fj` binary + chart.
 
 The only fork-specific datum in `sync.yml` is the `ROWS` mapping table; everything else in the file is
-generic. Deep dive: [[explanation/sync-model]]; full inventory: [[reference/workflows]].
+generic. Deep dive: [[explanation-sync-model]]; full inventory: [[reference-workflows]].
 
 ## 7. What the repo publishes
 
 The repo's responsibility ends at **published artifacts**: a container image (dev channel + stable tags),
 an OCI chart, and the `fj` binary — all under GHCR, versioned by the upstream-identity grammar
-([[reference/versioning]]). Anyone can consume them: `helm install` the chart, pull the image, download the
+([[reference-versioning]]). Anyone can consume them: `helm install` the chart, pull the image, download the
 binary. CI jobs defined in this repo's workflows declare standard `runs-on` labels; where they execute is a
-property of the hosting instance's runner fleet, not of this repo ([[reference/workflows]], last section).
+property of the hosting instance's runner fleet, not of this repo ([[reference-workflows]], last section).
 
 ## You now know
 
@@ -117,4 +117,4 @@ property of the hosting instance's runner fleet, not of this repo ([[reference/w
 - what keeps it current (sync + dev-build + release, driven by one data table)
 - what the repo ships and where its responsibility ends
 
-Next: [[tutorials/first-change]].
+Next: [[tutorials-first-change]].

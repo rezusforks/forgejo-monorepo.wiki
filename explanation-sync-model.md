@@ -1,8 +1,8 @@
 # Explanation — the sync model
 
 How the fork stays current with upstream while its release branch stays functional, and why the model looks
-the way it does. Procedures: [[how-to/keep-the-fork-updated]], [[how-to/resolve-a-sync-conflict]]. The
-concrete machinery: [[reference/workflows]].
+the way it does. Procedures: [[how-to-keep-the-fork-updated]], [[how-to-resolve-a-sync-conflict]]. The
+concrete machinery: [[reference-workflows]].
 
 ## The mapping table
 
@@ -59,7 +59,7 @@ mandatory validation for anything semantic.
 ## Release rule: identity flows from them
 
 Versions: identity is *theirs* (the upstream version — discovered live from upstream tags), only an ordinal
-is *ours* (`-rezus.N`, cut deliberately, never by a scheduled run). See [[reference/versioning]]. The
+is *ours* (`-rezus.N`, cut deliberately, never by a scheduled run). See [[reference-versioning]]. The
 design intent: a Rezuscloud build of upstream `X.Y.Z` should be comparable to upstream `X.Y.Z` by every
 tool that understands versions — semver build metadata is the only place our existence is recorded.
 

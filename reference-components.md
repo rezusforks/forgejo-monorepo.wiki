@@ -29,5 +29,5 @@ directory, one artifact, one source of truth. **Nothing spans two rows.**
 5. **The repo publishes artifacts; it does not deploy** — image, chart, binary leave through GHCR tagged by
    the version grammar; consumption (who runs it, on which runners) is external by design.
 
-Why these particular cuts: [[explanation/architecture]]. How to respect them when adding code:
-[[how-to/add-a-feature]].
+Why these particular cuts: [[explanation-architecture]]. How to respect them when adding code:
+[[how-to-add-a-feature]].

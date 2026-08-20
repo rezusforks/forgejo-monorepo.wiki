@@ -1,7 +1,7 @@
 # Explanation — architecture
 
 Why the repository is cut into exactly these components, and why the boundaries are mechanical rather than
-conventional. The inventory of components is [[reference/components]]; this page is the reasoning.
+conventional. The inventory of components is [[reference-components]]; this page is the reasoning.
 
 ## The design problem
 
@@ -12,7 +12,7 @@ A fork that adds features on top of a fast-moving upstream has three failure mod
 3. **Logic sprawl** — per-fork scripts and per-repo CI duplicated until they disagree
 
 The architecture answers each mechanically: additive paths, upstream-identity versioning
-([[reference/versioning]]), and generic workflows driven by data ([[explanation/sync-model]]). Nothing
+([[reference-versioning]]), and generic workflows driven by data ([[explanation-sync-model]]). Nothing
 relies on reviewer discipline alone.
 
 ## The staging pattern — platform vs CLI
@@ -74,4 +74,4 @@ belongs here.
 Because every property above would then depend on discipline. The staging layout makes server/CLI
 separation a property of the import graph; signatures make delta survival a gate; derivation makes
 versions a function of tags; row operations make major upgrades a table edit. Each boundary is enforced by
-something that fails loudly — see [[explanation/design-principles]] for the catalog.
+something that fails loudly — see [[explanation-design-principles]] for the catalog.

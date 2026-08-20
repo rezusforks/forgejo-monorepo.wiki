@@ -10,7 +10,7 @@ sync, from your green PR, or from a conflict-resolution PR. The release branch i
 ## 1. Pick where the change belongs
 
 Before writing code, classify it — the most important step in this tutorial. The full tree is in
-[[how-to/add-a-feature]]; the short version:
+[[how-to-add-a-feature]]; the short version:
 
 | Your change | Goes in | Conflicts with upstream? |
 |---|---|---|
@@ -39,7 +39,7 @@ extend the template semantics by regenerating (the generator lives in the client
 
 If you're adding pure client logic, write it directly in `staging/src/forgejo.org/fj/pkg/...` — a new package
 if it's a new area, an existing one if it extends one. Check first: **does something equivalent already
-exist?** Extending beats adding ([[explanation/design-principles]]).
+exist?** Extending beats adding ([[explanation-design-principles]]).
 
 ## 3. Validate locally (mirror the merge gates)
 
@@ -83,7 +83,7 @@ gh run watch                       # the dev-build run publishing the image
 ```
 
 The version comes from the upstream-identity grammar — identity from the upstream line, only the build
-number from us ([[reference/versioning]]). You did not cut a version and did not touch a version file; that
+number from us ([[reference-versioning]]). You did not cut a version and did not touch a version file; that
 is the point.
 
 ## 6. Done — and what you didn't have to do
@@ -93,5 +93,5 @@ is the point.
 - no version to bump (everything is derived)
 - no conflict risk with tomorrow's upstream merge (your change is additive)
 
-Where to go next: [[how-to/add-a-feature]] for the full placement decision tree, including the rare
-patch-upstream-file case; [[how-to/keep-the-fork-updated]] for what happens nightly around your change.
+Where to go next: [[how-to-add-a-feature]] for the full placement decision tree, including the rare
+patch-upstream-file case; [[how-to-keep-the-fork-updated]] for what happens nightly around your change.

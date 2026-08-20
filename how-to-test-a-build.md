@@ -7,7 +7,7 @@ control, without waiting for a release cycle.
 
 - the chart: `oci://ghcr.io/rezuscloud/charts/forgejo` (drop-in for upstream `forgejo-helm` — every upstream
   value works unchanged)
-- a target image, from either channel ([[reference/versioning]]):
+- a target image, from either channel ([[reference-versioning]]):
   - **dev channel** (continuous): `X.Y.Z-dev.NNNNNN` (immutable), `X.Y.Z-dev-<sha8>` (addressable),
     `dev-<major>` / `dev` (mutable)
   - **stable**: `X.Y.Z-rezus.N`
@@ -58,4 +58,4 @@ docker build -f Dockerfile.rootless -t forgejo:pr-test .
 - **Actions:** an instance without registered runners simply skips Actions; that registration is an
   instance/fleet concern, outside this repo.
 - If you find yourself copying chart template files for a test, that's a chart change —
-  [[how-to/re-vendor-the-chart]].
+  [[how-to-re-vendor-the-chart]].

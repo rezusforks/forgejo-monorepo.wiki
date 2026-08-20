@@ -14,7 +14,7 @@ All concrete numbers below are placeholders (`X.Y.Z` = the upstream version on t
 |---|---|---|
 | identity | `X.Y.Z` | upstream release tag on the line (`v<major>.0.*`), discovered live at build time |
 | provenance | `+rezus.N` | semver **build metadata** — ignored for precedence and identity |
-| release trigger | tag `vX.Y.Z-rezus.N` | cut **deliberately** ([[how-to/cut-a-release]]); a daily sync never mints one |
+| release trigger | tag `vX.Y.Z-rezus.N` | cut **deliberately** ([[how-to-cut-a-release]]); a daily sync never mints one |
 
 The binary reports `X.Y.Z` — nothing else.
 
@@ -45,7 +45,7 @@ this used to be done wrong.
 ## Major transitions
 
 A new upstream major does not change the grammar — it adds a mapping-table row and a new release branch
-([[how-to/keep-the-fork-updated]]). Consumers tracking the dev channel match on the release-line prefix
+([[how-to-keep-the-fork-updated]]). Consumers tracking the dev channel match on the release-line prefix
 (`X.Y.Z-dev.NNNNNN`), which moves in the same coordinated change.
 
-The rationale (why not fork-branded versions, why merges instead of rebases): [[explanation/sync-model]].
+The rationale (why not fork-branded versions, why merges instead of rebases): [[explanation-sync-model]].

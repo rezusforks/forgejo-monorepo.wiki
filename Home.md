@@ -7,7 +7,7 @@ images, an OCI Helm chart, and the `fj` CLI binary**.
 
 It documents this repository's design and implementation — nothing else. Deployments, runner fleets, and
 external tooling consume the published artifacts; they are deliberately outside this repo's walls
-([[explanation/design-principles]]). Versions below are written generically (`X.Y.Z`, `<major>`): the repo
+([[explanation-design-principles]]). Versions below are written generically (`X.Y.Z`, `<major>`): the repo
 tracks whatever upstream release line its mapping table names, and lines are added/retired as rows, not
 hardcoded.
 
@@ -40,17 +40,17 @@ flowchart LR
 
 | Component | Lives in | Canonical doc |
 |---|---|---|
-| Platform (server) | root module `forgejo.org` | [[reference/repository-map]] |
+| Platform (server) | root module `forgejo.org` | [[reference-repository-map]] |
 | CLI — API client | `staging/src/forgejo.org/client-go` | [`staging/README.md`](https://github.com/rezuscloud/forgejo/blob/HEAD/staging/README.md) |
 | CLI — commands + binary | `staging/src/forgejo.org/fj` + `cmd/fj` | [`staging/README.md`](https://github.com/rezuscloud/forgejo/blob/HEAD/staging/README.md) |
 | Chart | `charts/forgejo` + `charts/forgejo.rezuscloud` | `charts/forgejo.rezuscloud/REZUSCLOUD.md` |
-| Upstream sync + builds | `.github/workflows/` + `.github/fork/` | [[reference/workflows]] |
+| Upstream sync + builds | `.github/workflows/` + `.github/fork/` | [[reference-workflows]] |
 
 ## Navigate (Diátaxis)
 
 | Quadrant | Pages | Read when |
 |---|---|---|
-| **Tutorials** (learning) | [[tutorials/explore-the-codebase]], [[tutorials/first-change]] | you're new here |
-| **How-to guides** (tasks) | [[how-to/keep-the-fork-updated]], [[how-to/resolve-a-sync-conflict]], [[how-to/add-a-feature]], [[how-to/cut-a-release]], [[how-to/re-vendor-the-chart]], [[how-to/test-a-build]] | you need to *do* something |
-| **Reference** (information) | [[reference/repository-map]], [[reference/components]], [[reference/versioning]], [[reference/workflows]] | you need to *look something up* |
-| **Explanation** (understanding) | [[explanation/architecture]], [[explanation/sync-model]], [[explanation/design-principles]] | you need to know *why* |
+| **Tutorials** (learning) | [[tutorials-explore-the-codebase]], [[tutorials-first-change]] | you're new here |
+| **How-to guides** (tasks) | [[how-to-keep-the-fork-updated]], [[how-to-resolve-a-sync-conflict]], [[how-to-add-a-feature]], [[how-to-cut-a-release]], [[how-to-re-vendor-the-chart]], [[how-to-test-a-build]] | you need to *do* something |
+| **Reference** (information) | [[reference-repository-map]], [[reference-components]], [[reference-versioning]], [[reference-workflows]] | you need to *look something up* |
+| **Explanation** (understanding) | [[explanation-architecture]], [[explanation-sync-model]], [[explanation-design-principles]] | you need to know *why* |

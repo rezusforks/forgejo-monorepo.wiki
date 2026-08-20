@@ -86,7 +86,7 @@ it) or it's server-private (then the CLI doesn't need it).
 
 **Rule:** each fact has exactly one canonical location; everything else links. In this repo: the staging
 rules are `staging/README.md`; the chart contract is `REZUSCLOUD.md`; the sync commentary lives in the
-`sync.yml` header; the version model is [[reference/versioning]] here.
+`sync.yml` header; the version model is [[reference-versioning]] here.
 
 **Enforced by:** this wiki *points* rather than copies, and reviews reject second copies of anything.
 
@@ -96,7 +96,7 @@ then someone debugs the disagreement.
 ## 9. Consolidate before creating
 
 **Rule:** before adding a component, command, config file, or wiki page — check for an equivalent to extend
-([[how-to/add-a-feature]], step 0).
+([[how-to-add-a-feature]], step 0).
 
 **Enforced by:** review; the additive layout keeps extension cheap, so there's rarely an excuse to create.
 

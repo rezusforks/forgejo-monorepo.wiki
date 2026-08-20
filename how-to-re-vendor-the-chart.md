@@ -38,7 +38,7 @@ Check the invariants:
 - `charts/forgejo.rezuscloud/` untouched by the diff
 
 Commit (`RZ/chart: re-vendor forgejo-helm <upstream-version>`), PR against the release branch. The chart
-ships on the next release ([[how-to/cut-a-release]]) — `release.yml` packages `charts/forgejo` and derives
+ships on the next release ([[how-to-cut-a-release]]) — `release.yml` packages `charts/forgejo` and derives
 its version from the tag.
 
 ## If upstream changed a template we care about
