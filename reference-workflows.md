@@ -42,15 +42,17 @@ Identity is discovered live from upstream tags (the branch name supplies the lin
 ## `ci.yml` — per-PR validation
 
 Every PR (+ pushes to `rezus/forgejo`) runs the `fj` CLI integration suite against a **throwaway vanilla Forgejo
-container** (upstream image at the tracked release line) started fresh per run — an ephemeral instance lets the suite exercise
+container** (upstream image at the current upstream patch of the tracked line — 16.0.3 since upstream dropped the 16.0.2 registry tag on 2026-08-20, fork #84) started fresh per run — an ephemeral instance lets the suite exercise
 read **and** write commands (create issue/PR/release/tag, comment, merge, delete) with zero risk to real servers. The
 fork's server code is byte-identical upstream, so this validates the staging modules (`client-go` SDK + `fj`) against the
 real API surface. Timeout 20 min.
 
 ## `release.yml` — the stable channel
 
-Tag `v*-rezus.*` (or dispatch with a version input) → server image + `fj` binary + chart + `repo-map.json`, all derived from
-the tag ([[how-to-cut-a-release]]). `repo-map.json` is the Repository Intelligence Graph (RIG) — a deterministic architecture
+Tag `v*-rezus.*` (or dispatch with a version input) → server image + `fj` binaries + chart + `repo-map.json`, all derived from
+the tag ([[how-to-cut-a-release]]). `fj` ships six targets — `fj-{linux,darwin}-{amd64,arm64}.tar.gz`, `fj-windows-{amd64,arm64}.zip`
+(windows = zip per upstream forgejo-cli convention), plus `checksums.txt` (sha256 over every archive); matrix parity with upstream
+packaging is documented in fork issue #82. `repo-map.json` is the Repository Intelligence Graph (RIG) — a deterministic architecture
 graph built from the Go sources by the `repo-map` composite action (llm-wiki); the llm-wiki C4/D2 pipeline consumes it as
 its code-derived ground truth. There is no other in-repo architecture-graph generation — the old SCIP
 `docs/arch` subsystem was removed with it (fork issue #80, 2026-08-20): RIG builds from sources directly.
