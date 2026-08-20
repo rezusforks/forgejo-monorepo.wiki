@@ -33,7 +33,6 @@ answers the fork's question: who owns which path.
 | `charts/forgejo/` | vendored upstream `forgejo-helm` chart (drop-in; deltas: image repo, appVersion, chart version) |
 | `charts/forgejo.rezuscloud/` | Rezuscloud overlay: `REZUSCLOUD.md`, `values-rc-testing.yaml` |
 | `distributions/` | **intentionally empty** — used to hold hand-edited version `.env` files, removed by the upstream-identity versioning change ([[reference-versioning]]) |
-| `docs/arch/` | RIG / SCIP code-graph artifacts — consumed by architecture/review tooling, not by the build |
 
 ## Branches
 

@@ -7,7 +7,7 @@ enforcement is a comment.
 ## 1. Additive paths over patched files
 
 **Rule:** new capabilities go in paths upstream doesn't have (`staging/`, `cmd/fj/`,
-`charts/forgejo.rezuscloud/`, `docs/arch/`). Upstream files are patched only when there is no additive
+`charts/forgejo.rezuscloud/`). Upstream files are patched only when there is no additive
 option.
 
 **Enforced by:** upstream literally lacks these paths — a merge cannot conflict with them.

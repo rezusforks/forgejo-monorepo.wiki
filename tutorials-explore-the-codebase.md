@@ -29,7 +29,6 @@ cmd/fj/                     # the fj binary entrypoint (root module)
 charts/forgejo/             # vendored upstream forgejo-helm chart
 charts/forgejo.rezuscloud/  # Rezuscloud chart overlay + docs
 distributions/              # intentionally empty — see reference/versioning
-docs/arch/                  # RIG / SCIP code-graph artifacts
 ```
 
 Confirm the delta yourself — every maintenance commit carries the `RZ/` subject prefix:

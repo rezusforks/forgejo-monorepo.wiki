@@ -32,8 +32,9 @@ flowchart TD
 
 ## 2. Additive path (the common case)
 
-New directories/files under existing additive roots — `staging/`, `cmd/fj/`, `charts/forgejo.rezuscloud/`,
-`docs/arch/` — can never conflict with an upstream merge, because upstream has none of these paths.
+New directories/files under existing additive roots — `staging/`, `cmd/fj/`,
+`charts/forgejo.rezuscloud/` — can never conflict with an upstream merge, because upstream has none of
+these paths.
 
 Rules that keep the additive layer clean:
 
