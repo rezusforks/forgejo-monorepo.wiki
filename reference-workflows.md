@@ -39,11 +39,23 @@ Push to the release branch → multi-arch image (`amd64`+`arm64`) with the tag s
 Identity is discovered live from upstream tags (the branch name supplies the line: `rezus/forgejo-<major>`
 → prefix `v<major>.0.*`). Never cuts releases; stable artifacts stay tag-triggered.
 
+## `ci.yml` — per-PR validation
+
+Every PR (+ pushes to `rezus/forgejo`) runs the `fj` CLI integration suite against a **throwaway vanilla Forgejo
+container** (upstream image at the tracked release line) started fresh per run — an ephemeral instance lets the suite exercise
+read **and** write commands (create issue/PR/release/tag, comment, merge, delete) with zero risk to real servers. The
+fork's server code is byte-identical upstream, so this validates the staging modules (`client-go` SDK + `fj`) against the
+real API surface. Timeout 20 min.
+
 ## `release.yml` — the stable channel
 
-Tag `v*-rezus.*` (or dispatch with a version input) → server image + `fj` binary + chart, all derived from
-the tag ([[how-to-cut-a-release]]). **No per-PR CI lives in this repo** — validation is the merge gates
-plus local checks before PR.
+Tag `v*-rezus.*` (or dispatch with a version input) → server image + `fj` binary + chart + `repo-map.json`, all derived from
+the tag ([[how-to-cut-a-release]]). `repo-map.json` is the Repository Intelligence Graph (RIG) — a deterministic architecture
+graph built from the Go sources by the `repo-map` composite action (llm-wiki); the llm-wiki C4/D2 pipeline consumes it as
+its code-derived ground truth. There is no other in-repo architecture-graph generation — the old SCIP
+`docs/arch` subsystem was removed with it (fork issue #80, 2026-08-20): RIG builds from sources directly.
+**No per-server-PR CI** — upstream code layers are validated by the merge gates plus local checks; `ci.yml`
+guards the fork's additive staging modules only.
 
 ## Runners and platforms (the interface, not the fleet)
 

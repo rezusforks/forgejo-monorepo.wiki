@@ -20,7 +20,7 @@ answers the fork's question: who owns which path.
 | `tests/` | upstream | server tests (integration/e2e) |
 | `go.mod`, `go.sum` | upstream + **patched** | the only patched upstream files — staging `require`+`replace` blocks; signature-protected |
 | `Makefile`, `build/`, `contrib/`, `tools/`, `hack/` | upstream (+ ours: `hack/sync-forgejo-chart.sh`) | build machinery |
-| `.github/workflows/` | **ours** | `sync.yml`, `dev-build.yml`, `release.yml` — the only CI files |
+| `.github/workflows/` | **ours** | `sync.yml`, `dev-build.yml`, `ci.yml` (per-PR fj integration vs ephemeral Forgejo), `release.yml` — the only CI files |
 | `.github/fork/sync-validate.sh` | **ours** | post-merge invariant gates |
 
 ## Additive roots (ours; upstream has none of these paths)
@@ -32,7 +32,7 @@ answers the fork's question: who owns which path.
 | `cmd/fj/` | `fj` binary entrypoint — root module; imports `forgejo.org/fj/pkg/cmd` (analogue of `cmd/kubectl`) |
 | `charts/forgejo/` | vendored upstream `forgejo-helm` chart (drop-in; deltas: image repo, appVersion, chart version) |
 | `charts/forgejo.rezuscloud/` | Rezuscloud overlay: `REZUSCLOUD.md`, `values-rc-testing.yaml` |
-| `distributions/` | **intentionally empty** — used to hold hand-edited version `.env` files, removed by the upstream-identity versioning change ([[reference-versioning]]) |
+| `distributions/` | policy note only — a `README.md` documenting why the former hand-edited version `.env` files are gone (upstream-identity versioning, [[reference-versioning]]) |
 
 ## Branches
 
