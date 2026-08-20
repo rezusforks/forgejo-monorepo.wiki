@@ -88,3 +88,5 @@ Nothing ships until it's part of a build the workflows actually run:
 - `RZ/` commit prefix, issue reference
 - if you added coupling across components, it must be intended and documented
   ([[explanation-architecture]], boundaries)
+
+<!-- v2 -->
