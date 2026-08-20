@@ -10,15 +10,13 @@
 - [Add a feature](how-to/add-a-feature)
 - [Cut a release](how-to/cut-a-release)
 - [Re-vendor the chart](how-to/re-vendor-the-chart)
-- [Deploy a test instance](how-to/deploy-a-test-instance)
-- [Register a runner](how-to/register-a-runner)
+- [Test a build](how-to/test-a-build)
 
 ## Reference
 - [Repository map](reference/repository-map)
 - [Components](reference/components)
 - [Versioning](reference/versioning)
-- [Maintenance machinery](reference/maintenance)
-- [Runners](reference/runners)
+- [Workflows](reference/workflows)
 
 ## Explanation
 - [Architecture](explanation/architecture)

@@ -1,35 +1,34 @@
 # Tutorial — make your first change
 
-**Goal:** land one small feature end-to-end, exercising every gate the distribution has: branch → additive
-change → local validation → PR → dev image → production rollout. You will see the whole loop once, so later
-how-to guides make sense.
+**Goal:** land one small feature end-to-end, exercising every gate the repository has: branch → additive
+change → local validation → PR → published artifact. You will see the whole loop once, so later how-to
+guides make sense.
 
-This repo follows the branch-based workflow: **nothing lands on `rezus/forgejo-16` except merges — from the
-daily sync, from your green PR, or from a conflict-resolution PR.** The release branch is always buildable.
+The repo follows a branch-based rule: **nothing lands on the release branch except merges** — from the daily
+sync, from your green PR, or from a conflict-resolution PR. The release branch is always buildable.
 
 ## 1. Pick where the change belongs
 
-Before writing code, classify it — this is the most important step in the whole tutorial. Use the table from
+Before writing code, classify it — the most important step in this tutorial. The full tree is in
 [[how-to/add-a-feature]]; the short version:
 
 | Your change | Goes in | Conflicts with upstream? |
 |---|---|---|
 | Server behavior | upstream files | **yes — needs a signature; avoid if an additive option exists** |
 | CLI command / API client surface | `staging/src/forgejo.org/fj` or `client-go` | never |
-| Deployment values | `charts/forgejo.rezuscloud/` or GitOps values | never |
-| Sync/maintenance logic | GitOps repo (fork def / engine) | never |
+| Chart defaults / distribution docs | `charts/forgejo.rezuscloud/` | never |
+| Sync/build maintenance logic | `.github/workflows/`, `.github/fork/` | never |
 
 For this tutorial we add a **new `fj` subcommand** (the additive path — the common case).
 
 ## 2. Branch, change, generate
 
 ```console
-git switch -c rz/my-first-change origin/rezus/forgejo-16
+git switch -c rz/my-first-change origin/HEAD
 ```
 
-Most client-facing surface is **generated from the swagger template**. If your command wraps a new/existing
-API route, extend `templates/swagger/v1_json.tmpl` semantics by regenerating (the generator lives in the
-client-go staging module):
+Most client-facing surface is **generated from the swagger template**. If your command wraps an API route,
+extend the template semantics by regenerating (the generator lives in the client-go staging module):
 
 ```console
 # regen SDK + CLI commands + integration tests from the swagger template
@@ -40,66 +39,57 @@ client-go staging module):
 
 If you're adding pure client logic, write it directly in `staging/src/forgejo.org/fj/pkg/...` — a new package
 if it's a new area, an existing one if it extends one. Check first: **does something equivalent already
-exist?** Extending beats adding (see [[explanation/design-principles]]).
+exist?** Extending beats adding ([[explanation/design-principles]]).
 
 ## 3. Validate locally (mirror the merge gates)
 
-The exact checks `sync-validate.sh` runs after merges — run them now, locally:
+The exact checks `sync-validate.sh` runs after merges — run them now:
 
 ```console
 (cd staging/src/forgejo.org/client-go && go build ./...)
 (cd staging/src/forgejo.org/fj && go build ./...)
 go build -o /dev/null ./cmd/fj          # -o /dev/null: a root ./fj binary collides with the module path
 (cd staging/src/forgejo.org/fj && go test ./...)
-```
-
-And keep the tree clean — generated output that differs from what the merge would produce is drift:
-
-```console
-git status --short                      # nothing unexpected, no hand-edited generated files
+git status --short                      # clean tree; no hand-edited generated files
 ```
 
 ## 4. Commit and PR
 
-Maintenance convention: `RZ/` subject prefix on commits that touch the delta (the sync machinery and audits
-greps it — see [[reference/maintenance]]).
+Maintenance convention: `RZ/` subject prefix on commits that touch the delta (audits grep it).
 
 ```console
 git add -A && git commit -m "RZ/fj: add <what> (#<issue>)"
 git push -u origin rz/my-first-change
 ```
 
-Open the PR against `rezus/forgejo-16`. PR validation (build + codegen + integration) runs **centrally in the
-fork-maintenance workflow**, not in per-repo CI — the fork repo keeps only tag-triggered release logic. The
-review is adversarial (pillar-based); green CI is a precondition, not the review.
+Open the PR against the release branch. This repo deliberately carries **no per-PR CI** — the workflow files
+are generic (sync, dev-build, release) and validation is what you ran in step 3 plus the merge gates. Green
+local gates + review land the PR.
 
-## 5. Watch the rollout happen
+## 5. Watch the artifact appear
 
-Once merged onto `rezus/forgejo-16`:
+Once merged onto the release branch:
 
 ```mermaid
 flowchart LR
-    M[merge to rezus/forgejo-16] --> D[dev-build.yml]
-    D -->|builds| IMG[''ghcr.io/rezuscloud/forgejo:16.0.2-dev.NNNNNN''<br/>+ dev-16, dev, dev-&lt;sha8&gt;]
-    IMG --> P[Flux ImagePolicy<br/>picks newest NNNNNN]
-    P --> F[flux-system commits new digest<br/>into k8s-config/apps/forgejo]
-    F --> G[git.rezus.cloud rolls]
+    M[merge to release branch] --> D[dev-build.yml]
+    D -->|builds| IMG["image: X.Y.Z-dev.NNNNNN (immutable)<br/>X.Y.Z-dev-sha8 (addressable)<br/>dev-major / dev (mutable)"]
 ```
 
-Verify (typically minutes, ImagePolicy polls at 1m):
+Verify:
 
 ```console
-gh run watch                       # the dev-build run
-kubectl -n forgejo get pod         # the rolled pod, image 16.0.2-dev.NNNNNN
+gh run watch                       # the dev-build run publishing the image
 ```
 
-You did not cut a version and did not touch a version file — see [[reference/versioning]] for why that is the
-point.
+The version comes from the upstream-identity grammar — identity from the upstream line, only the build
+number from us ([[reference/versioning]]). You did not cut a version and did not touch a version file; that
+is the point.
 
 ## 6. Done — and what you didn't have to do
 
 - no sync logic to write (the mapping table already covers the branch)
-- no CI workflow to write (validation is centralized; dev-build/release are generic)
+- no CI workflow to write (the three workflows are generic)
 - no version to bump (everything is derived)
 - no conflict risk with tomorrow's upstream merge (your change is additive)
 

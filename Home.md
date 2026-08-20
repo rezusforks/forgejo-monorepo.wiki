@@ -1,65 +1,56 @@
 # Rezuscloud Forgejo Distribution
 
-This is the wiki for [`github.com/rezuscloud/forgejo`](https://github.com/rezuscloud/forgejo) — a distribution of
-[Forgejo](https://forgejo.org) built from the upstream release line (`v16.0/forgejo`) with additive Rezuscloud
-features, kept **continuously synced with upstream** by the fork-maintenance system, and deployed continuously
-to [git.rezus.cloud](https://git.rezus.cloud) via Flux.
+This is the wiki for [`github.com/rezuscloud/forgejo`](https://github.com/rezuscloud/forgejo) — a
+distribution of [Forgejo](https://forgejo.org) built from an upstream release line with additive Rezuscloud
+features, kept **continuously synced with upstream** by in-repo workflows, and published as **container
+images, an OCI Helm chart, and the `fj` CLI binary**.
 
-## The components (separated by design)
+It documents this repository's design and implementation — nothing else. Deployments, runner fleets, and
+external tooling consume the published artifacts; they are deliberately outside this repo's walls
+([[explanation/design-principles]]). Versions below are written generically (`X.Y.Z`, `<major>`): the repo
+tracks whatever upstream release line its mapping table names, and lines are added/retired as rows, not
+hardcoded.
+
+## What the repository is
 
 ```mermaid
 flowchart LR
     subgraph upstream["codeberg.org/forgejo/forgejo"]
-        UP[v16.0/forgejo]
+        UP["upstream release line<br/>v&lt;major&gt;.0/forgejo"]
     end
-    subgraph fork["rezuscloud/forgejo · branch rezus/forgejo-16"]
-        SERVER["Platform<br/>Forgejo server<br/>(upstream + go.mod patches)"]
-        CLI["CLI · Go in-tree<br/>staging/ client-go + fj<br/>cmd/fj binary"]
-        CHART["Distribution<br/>charts/forgejo (vendored)<br/>+ forgejo.rezuscloud overlay"]
-        ARCH["docs/arch/ RIG artifacts"]
+    subgraph repo["rezuscloud/forgejo · release branch rezus/forgejo-&lt;major&gt;"]
+        SERVER["Platform — Forgejo server<br/>upstream + minimal go.mod patches"]
+        CLI["CLI — Go, in-tree<br/>staging/ client-go + fj<br/>binary in cmd/fj"]
+        CHART["Chart — vendored upstream<br/>forgejo-helm + Rezuscloud overlay"]
+        SYNC["sync.yml + sync-validate.sh<br/>daily upstream merge"]
+        BUILD["dev-build.yml / release.yml<br/>image + chart + binary"]
     end
-    subgraph external["Sibling repos"]
-        RUSTCLI["CLI · Rust<br/>rezuscloud/forgejo-cli<br/>rezuscloud/forgejo-api"]
-    end
-    subgraph ops["Operations"]
-        SYNC["sync.yml + sync-validate.sh<br/>(self-hosted transport)"]
-        ENGINE["harmostes fork-maintenance<br/>forks/forgejo.yaml (the model)"]
-        FLUX["k8s-config/apps/forgejo<br/>Flux HelmRelease + ImagePolicy"]
-        RUNNERS["Runners<br/>host docker + k8s-iac module"]
+    subgraph artifacts["Published artifacts (GHCR)"]
+        IMG["forgejo image — dev channel + stable"]
+        CH["oci://…/charts/forgejo"]
+        FJ["fj binary"]
     end
 
     UP -->|daily merge| SYNC --> SERVER
-    ENGINE -.->|mapping table| SYNC
-    SERVER -->|dev-build / release| FLUX
-    CHART --> FLUX
-    FLUX --> PROD[git.rezus.cloud]
-    RUNNERS --> PROD
-    RUSTCLI -->|talks to| PROD
-    CLI -.->|generated from swagger| SERVER
+    CLI -.->|generated from server swagger| SERVER
+    SYNC -->|green push| BUILD
+    SERVER & CHART & CLI --> BUILD
+    BUILD --> IMG & CH & FJ
 ```
 
-| Component | Lives in | Canonical source |
+| Component | Lives in | Canonical doc |
 |---|---|---|
-| Platform (server) | fork repo root module (`forgejo.org`) | upstream + minimal patches |
-| CLI — Go, in-tree | `staging/` + `cmd/fj/` | [`staging/README.md`](https://github.com/rezuscloud/forgejo/blob/rezus/forgejo-16/staging/README.md) |
-| CLI — Rust, external | `rezuscloud/forgejo-cli`, `rezuscloud/forgejo-api` | the two repos themselves |
-| Distribution (chart) | `charts/forgejo` + `charts/forgejo.rezuscloud` | `charts/forgejo.rezuscloud/REZUSCLOUD.md` |
-| Runners | hosts + `k8s-iac` module | [[reference/runners]] |
-| Maintenance | fork repo workflows + GitOps `platform/fork-maintenance` | [[reference/maintenance]] |
-
-Two different things are named **`fj`** — the Rust CLI (upstream `forgejo-cli`, forked for Actions-log support) and
-the Go in-tree CLI (`forgejo.org/fj` + `cmd/fj`). See [[reference/components]] before touching either.
+| Platform (server) | root module `forgejo.org` | [[reference/repository-map]] |
+| CLI — API client | `staging/src/forgejo.org/client-go` | [`staging/README.md`](https://github.com/rezuscloud/forgejo/blob/HEAD/staging/README.md) |
+| CLI — commands + binary | `staging/src/forgejo.org/fj` + `cmd/fj` | [`staging/README.md`](https://github.com/rezuscloud/forgejo/blob/HEAD/staging/README.md) |
+| Chart | `charts/forgejo` + `charts/forgejo.rezuscloud` | `charts/forgejo.rezuscloud/REZUSCLOUD.md` |
+| Upstream sync + builds | `.github/workflows/` + `.github/fork/` | [[reference/workflows]] |
 
 ## Navigate (Diátaxis)
 
 | Quadrant | Pages | Read when |
 |---|---|---|
 | **Tutorials** (learning) | [[tutorials/explore-the-codebase]], [[tutorials/first-change]] | you're new here |
-| **How-to guides** (tasks) | [[how-to/keep-the-fork-updated]], [[how-to/resolve-a-sync-conflict]], [[how-to/add-a-feature]], [[how-to/cut-a-release]], [[how-to/re-vendor-the-chart]], [[how-to/deploy-a-test-instance]], [[how-to/register-a-runner]] | you need to *do* something |
-| **Reference** (information) | [[reference/repository-map]], [[reference/components]], [[reference/versioning]], [[reference/maintenance]], [[reference/runners]] | you need to *look something up* |
+| **How-to guides** (tasks) | [[how-to/keep-the-fork-updated]], [[how-to/resolve-a-sync-conflict]], [[how-to/add-a-feature]], [[how-to/cut-a-release]], [[how-to/re-vendor-the-chart]], [[how-to/test-a-build]] | you need to *do* something |
+| **Reference** (information) | [[reference/repository-map]], [[reference/components]], [[reference/versioning]], [[reference/workflows]] | you need to *look something up* |
 | **Explanation** (understanding) | [[explanation/architecture]], [[explanation/sync-model]], [[explanation/design-principles]] | you need to know *why* |
-
-**New contributor/agent:** start with [[tutorials/explore-the-codebase]], then [[tutorials/first-change]].
-**Operator:** the how-to guides; [[reference/versioning]] for channel questions.
-**Reviewer/architect:** [[explanation/architecture]] and [[explanation/design-principles]] — they define what
-"correct" looks like in this repo.

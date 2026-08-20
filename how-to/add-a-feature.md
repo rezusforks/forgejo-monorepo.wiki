@@ -1,8 +1,8 @@
 # How-to — add a feature
 
 **Task:** add a capability to the distribution in the right place, so it never overlaps existing logic and
-never conflicts with upstream. The placement decision *is* the design; the enforcement mechanisms behind it are
-in [[explanation/design-principles]].
+never conflicts with upstream. The placement decision *is* the design; the enforcement behind it is in
+[[explanation/design-principles]].
 
 ## 0. Check for overlap first
 
@@ -12,8 +12,8 @@ Before creating anything (command, package, config file), search for an equivale
 rg -l '<capability keywords>' staging/ cmd/fj/ charts/forgejo.rezuscloud/
 ```
 
-If something adjacent exists, **extend it** — consolidation beats creation. If you're unsure what exists, read
-[[reference/repository-map]] before writing anything.
+If something adjacent exists, **extend it** — consolidation beats creation. If unsure what exists, read
+[[reference/repository-map]] first.
 
 ## 1. The placement decision tree
 
@@ -23,11 +23,11 @@ flowchart TD
     S -->|yes| SP[patch an upstream file<br/>NEEDS signature — see step 4]
     S -->|no| C{Client / CLI surface?}
     C -->|yes| STG[staging module:<br/>client-go or fj]
-    C -->|no| D{Deployment / distribution?}
-    D -->|yes| OV[chart overlay or GitOps values]
-    D -->|no| M{Sync / maintenance?}
-    M -->|yes| GOPS[GitOps fork def / engine — data, not code]
-    M -->|no| NEW[additive dir under an existing additive root]
+    C -->|no| D{Chart defaults / distribution docs?}
+    D -->|yes| OV[charts/forgejo.rezuscloud overlay]
+    D -->|no| M{Sync / build maintenance?}
+    M -->|yes| WF[.github/workflows or .github/fork]
+    M -->|no| NEW[additive path under an existing additive root]
 ```
 
 ## 2. Additive path (the common case)
@@ -37,8 +37,8 @@ New directories/files under existing additive roots — `staging/`, `cmd/fj/`, `
 
 Rules that keep the additive layer clean:
 
-- **One capability, one home.** If a client command and server docs both need a string, the string lives in
-  the staging module; docs reference it. No copy in the chart overlay.
+- **One capability, one home.** If a client command and chart docs both need a string, the string lives in
+  the staging module; docs reference it. No copy in the overlay.
 - **Respect the module boundary.** Code in `staging/src/forgejo.org/fj` imports `forgejo.org/client-go` (via
   the relative staging replace), never the server's internals, never `gitea` packages.
 - **Generate rather than write, when surface is derivable.** API-touching commands come from the swagger
@@ -52,41 +52,39 @@ independently (like client-go and fj are). If that's you:
 1. create `staging/src/forgejo.org/<name>/` with its own `go.mod` (module `forgejo.org/<name>`)
 2. wire the root `go.mod`: `require forgejo.org/<name> v0.0.0` + `replace` to the staging path
 3. if it needs client-go: relative replace inside staging (`../client-go`), like `fj` does
-4. **add the go.mod signature lines to the fork definition** (GitOps `forks/forgejo.yaml` → `validation:
-   signatures`) and to `sync-validate.sh` — a new `replace` the validator doesn't know about is unprotected
-5. extend the validation builds list with the new module
+4. **register the new `replace`/`require` lines as signatures** in `.github/fork/sync-validate.sh`
+   (`SIGNATURES` array) — a patch the validator doesn't know about is unprotected
+5. extend the build list in `sync-validate.sh` with the new module
 
 ## 4. Patching an upstream file (the rare case)
 
 When there is no additive option (a change *inside* upstream logic):
 
 1. keep the patch minimal and idiomatic for upstream review if possible
-2. **register it as a signature** — GitOps fork definition, `patches:` + `validation: signatures:` — so
-   `sync-validate.sh` fails loudly if a merge drops it. The go.mod staging lines are the existing example:
+2. **register it as a signature** — add a greppable, stable line from the patch to the `SIGNATURES` array
+   in `.github/fork/sync-validate.sh`, so a merge that drops the delta fails loudly. The go.mod staging
+   blocks are the existing example:
 
-```yaml
-patches:
-  - file: go.mod
-    description: "staging module require+replace (k8s-style monorepo: client-go + fj)"
-    signature: "forgejo.org/client-go => ./staging/src/forgejo.org/client-go"
+```text
+"go.mod|forgejo.org/client-go => ./staging/src/forgejo.org/client-go"
+"go.mod|forgejo.org/fj => ./staging/src/forgejo.org/fj"
 ```
 
 3. every patched file increases future conflict surface — the count should trend down over time, never up
 
 ## 5. Wire it into the artifacts
 
-Nothing ships until it's part of a build that CI actually runs:
+Nothing ships until it's part of a build the workflows actually run:
 
-| Artifact | Where it's built | Wire-in point |
+| Artifact | Built by | Wire-in point |
 |---|---|---|
 | server image | `dev-build.yml` / `release.yml` from `Dockerfile(.rootless)` | automatic — root module |
-| `fj` Go binary | `release.yml` from `./cmd/fj` | automatic if under staging/cmd |
+| `fj` binary | `release.yml` from `./cmd/fj` | automatic — staging + cmd |
 | chart | `release.yml` packaging `charts/forgejo` | overlay values only, via [[how-to/re-vendor-the-chart]] |
-| deployment | `k8s-config/apps/forgejo` | GitOps values, Flux rolls |
 
 ## 6. Before you PR
 
-- local gates green (the four from `sync-validate.sh` — see [[tutorials/first-change]], step 3)
+- local gates green (the four from `sync-validate.sh` — [[tutorials/first-change]], step 3)
 - `RZ/` commit prefix, issue reference
-- if you added coupling between components, it must be intended and documented — the adversarial review checks
+- if you added coupling across components, it must be intended and documented
   ([[explanation/architecture]], boundaries)
