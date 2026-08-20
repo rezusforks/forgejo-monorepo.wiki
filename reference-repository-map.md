@@ -4,6 +4,11 @@ Every path in the repository, with ownership. The ownership column is the whole 
 signature-protected; upstream = everything else.** Version specifics (which release line is current) are
 data in `sync.yml`'s `ROWS`, never properties of these paths.
 
+What each upstream layer *does* (routers/services/models/modules data flow) is documented upstream — the
+canonical high-level component overview is [Forgejo's architecture
+doc](https://forgejo.org/docs/latest/contributor/architecture/) (bird's-eye view + code map). This page only
+answers the fork's question: who owns which path.
+
 ## Root of the tree
 
 | Path | Owner | Contents |
