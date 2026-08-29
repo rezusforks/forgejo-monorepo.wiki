@@ -1,6 +1,6 @@
 # Reference — workflows
 
-The repository's entire automation: three workflows + one validation script. Everything else in `.github/`
+The repository's entire automation: five workflows + one validation script. Everything else in `.github/`
 is upstream's. The workflows are **generic** — the only fork-specific data in them are the `ROWS` mapping
 table (`sync.yml`) and the `SIGNATURES`/build list (`sync-validate.sh`).
 
@@ -46,6 +46,18 @@ container** (upstream image at the current upstream patch of the tracked line �
 read **and** write commands (create issue/PR/release/tag, comment, merge, delete) with zero risk to real servers. The
 fork's server code is byte-identical upstream, so this validates the staging modules (`client-go` SDK + `fj`) against the
 real API surface. Timeout 20 min.
+
+## `vendored-guards.yml` — vendored-tree rot detection
+
+Three guards over `runner/` (added with the subtree-maintenance milestone, fork PR #100 closing issue #96), one shared severity rule — **RED means something automation should have already fixed; WARN means policy-gated manual action** (the bump matrix: patch=auto, minor=manual, major=evaluation):
+
+- **pristine** — `runner/` must be byte-identical to the upstream archive at `runners/RUNNER_UPSTREAM` (`hack/check-runner-pristine.sh`, `diff -r --strip-trailing-cr`: the repo's `text=auto` EOL normalization is policy, not drift). RED = unaccounted local edits; fix is a mechanical re-sync.
+- **govulncheck** — symbol-level CVE scan of the runner module, findings are WARN: the tree is pristine upstream, so the only remedy is a pin bump. Tool failure is never masked as WARN. Baseline at `v12.7.3`: 10 vulnerabilities from 4 modules reach code (go-git, go-billy, moby/go-archive + stdlib paths) — all fixed only in newer upstream releases.
+- **lag** — `hack/check-runner-lag.sh`: RED when a patch release in the vendored minor line sat unbumped past a 14-day window (patch bumps are auto); WARN lists upstream minor/major ahead (aggregated to latest per class).
+
+Triggers: PRs/pushes touching `runner/**`, `runners/**`, the guard scripts, or the workflow (pristine+govulncheck+lag); daily cron (lag) and Monday cron (pristine+govulncheck, fresh CVE DB); dispatch with an `only` input for triage.
+
+Ops lessons encoded here: the #90 "byte-identical" proof compared the *working tree* — upstream's own `runner/.gitignore` (`.env`, `forgejo-runner*`, `dist/`, caches) silently swallowed 137 real files at `git add` time, which the guard caught on its first CI run. `hack/sync-runner.sh` now stages with `git add -A -f` (safe: the script rebuilds `runner/` from scratch), and the pristine check documents that dev trees need `git clean -Xd runner/` to match CI.
 
 ## `release.yml` — the stable channel
 
