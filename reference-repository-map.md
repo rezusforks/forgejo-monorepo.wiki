@@ -34,7 +34,7 @@ answers the fork's question: who owns which path.
 | `charts/forgejo.rezuscloud/` | Rezuscloud overlay: `REZUSCLOUD.md`, `values-rc-testing.yaml` |
 | `distributions/` | policy note only — a `README.md` documenting why the former hand-edited version `.env` files are gone (upstream-identity versioning, [[reference-versioning]]) |
 | `runner/` | vendored **pristine upstream forgejo/runner** tree (pin: `runners/RUNNER_UPSTREAM`, bump via `hack/sync-runner.sh` — the `charts/forgejo` pattern); upstream ships linux-only binaries, so `release.yml` builds darwin release assets from this tree (monorepo issue #89) |
-| `runners/` | runner-fleet management logic outside Kubernetes: `runners/macos/` installs the darwin runner (pinned `rezuscloud/forgejo-runner` fork binary, sha256-verified) as a user LaunchAgent with host-schema labels (`macos-arm64:host`) — upstream ships linux-only runner binaries; fork issue #87 / PR #88 |
+| `runners/` | runner-fleet management logic outside Kubernetes: `runners/macos/` installs the darwin runner (pinned `rezuscloud/forgejo-monorepo-runner` fork binary, sha256-verified) as a user LaunchAgent with host-schema labels (`macos-arm64:host`) — upstream ships linux-only runner binaries; fork issue #87 / PR #88 |
 
 ## Branches
 

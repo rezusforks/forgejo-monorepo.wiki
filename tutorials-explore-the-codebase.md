@@ -6,7 +6,7 @@ ours, and how the pieces stay separated. You will walk the repo, not change it.
 ## 1. Get the repo
 
 ```console
-git clone https://github.com/rezuscloud/forgejo.git
+git clone https://github.com/rezuscloud/forgejo-monorepo.git
 cd forgejo
 ```
 
@@ -41,7 +41,7 @@ The delta is small on purpose; that is the design working.
 
 ## 3. Meet the staging pattern (the platform/CLI boundary)
 
-Read [`staging/README.md`](https://github.com/rezuscloud/forgejo/blob/HEAD/staging/README.md) — it is the
+Read [`staging/README.md`](https://github.com/rezuscloud/forgejo-monorepo/blob/HEAD/staging/README.md) — it is the
 canonical description. The short version, using the Kubernetes analogy it borrows:
 
 | Kubernetes | This repo | Role |

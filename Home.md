@@ -1,6 +1,6 @@
 # Rezuscloud Forgejo Distribution
 
-This is the wiki for [`github.com/rezuscloud/forgejo`](https://github.com/rezuscloud/forgejo) — a
+This is the wiki for [`github.com/rezuscloud/forgejo-monorepo`](https://github.com/rezuscloud/forgejo-monorepo) — a
 distribution of [Forgejo](https://forgejo.org) built from an upstream release line with additive Rezuscloud
 features, kept **continuously synced with upstream** by in-repo workflows, and published as **container
 images, an OCI Helm chart, and the `fj` CLI binary**.
@@ -18,7 +18,7 @@ flowchart LR
     subgraph upstream["codeberg.org/forgejo/forgejo"]
         UP["upstream release line<br/>v&lt;major&gt;.0/forgejo"]
     end
-    subgraph repo["rezuscloud/forgejo · release branch rezus/forgejo-&lt;major&gt;"]
+    subgraph repo["rezuscloud/forgejo-monorepo · release branch rezus/forgejo-&lt;major&gt;"]
         SERVER["Platform — Forgejo server<br/>upstream + minimal go.mod patches"]
         CLI["CLI — Go, in-tree<br/>staging/ client-go + fj<br/>binary in cmd/fj"]
         CHART["Chart — vendored upstream<br/>forgejo-helm + Rezuscloud overlay"]
@@ -41,8 +41,8 @@ flowchart LR
 | Component | Lives in | Canonical doc |
 |---|---|---|
 | Platform (server) | root module `forgejo.org` | [[reference-repository-map]] |
-| CLI — API client | `staging/src/forgejo.org/client-go` | [`staging/README.md`](https://github.com/rezuscloud/forgejo/blob/HEAD/staging/README.md) |
-| CLI — commands + binary | `staging/src/forgejo.org/fj` + `cmd/fj` | [`staging/README.md`](https://github.com/rezuscloud/forgejo/blob/HEAD/staging/README.md) |
+| CLI — API client | `staging/src/forgejo.org/client-go` | [`staging/README.md`](https://github.com/rezuscloud/forgejo-monorepo/blob/HEAD/staging/README.md) |
+| CLI — commands + binary | `staging/src/forgejo.org/fj` + `cmd/fj` | [`staging/README.md`](https://github.com/rezuscloud/forgejo-monorepo/blob/HEAD/staging/README.md) |
 | Chart | `charts/forgejo` + `charts/forgejo.rezuscloud` | `charts/forgejo.rezuscloud/REZUSCLOUD.md` |
 | Upstream sync + builds | `.github/workflows/` + `.github/fork/` | [[reference-workflows]] |
 
