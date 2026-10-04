@@ -5,7 +5,7 @@ control, without waiting for a release cycle.
 
 ## What you need
 
-- the chart: `oci://ghcr.io/rezuscloud/charts/forgejo` (drop-in for upstream `forgejo-helm` — every upstream
+- the chart: `oci://ghcr.io/rezuscloud/charts/forgejo-monorepo` (drop-in for upstream `forgejo-helm` — every upstream
   value works unchanged)
 - a target image, from either channel ([[reference-versioning]]):
   - **dev channel** (continuous): `X.Y.Z-dev.NNNNNN` (immutable), `X.Y.Z-dev-<sha8>` (addressable),
@@ -19,7 +19,7 @@ control, without waiting for a release cycle.
 helm install forgejo-test \
   oci://ghcr.io/rezuscloud/charts/forgejo --version <chart-version> \
   -n forgejo-test --create-namespace \
-  -f charts/forgejo.rezuscloud/values-rc-testing.yaml
+  -f charts/forgejo-monorepo/values-rc-testing.yaml
 ```
 
 `values-rc-testing.yaml` (in the repo) is the maintained non-production overlay: single replica, distinct

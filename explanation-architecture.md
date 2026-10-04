@@ -49,8 +49,8 @@ Why this shape (borrowed wholesale from Kubernetes `staging/`):
 ## The chart layer — drop-in vendoring
 
 The vendored chart is deliberately a **drop-in**: upstream forgejo-helm, structurally identical, three
-deltas (image repo, appVersion, chart version) re-applied by `hack/sync-forgejo-chart.sh`. Rezuscloud
-behavior lives in exactly two places: the overlay directory (`charts/forgejo.rezuscloud/`) and the values a
+deltas (image repo, appVersion, chart version) re-applied by `the vendor-bump workflow (chart)`. Rezuscloud
+behavior lives in exactly two places: the overlay directory (`charts/forgejo-monorepo/`) and the values a
 consumer supplies.
 
 This keeps three audiences decoupled: upstream chart maintainers (we take their work wholesale),

@@ -9,7 +9,7 @@ never conflicts with upstream. The placement decision *is* the design; the enfor
 Before creating anything (command, package, config file), search for an equivalent:
 
 ```console
-rg -l '<capability keywords>' staging/ cmd/fj/ charts/forgejo.rezuscloud/
+rg -l '<capability keywords>' staging/ cmd/fj/ charts/forgejo-monorepo/
 ```
 
 If something adjacent exists, **extend it** — consolidation beats creation. If unsure what exists, read
@@ -24,7 +24,7 @@ flowchart TD
     S -->|no| C{Client / CLI surface?}
     C -->|yes| STG[staging module:<br/>client-go or fj]
     C -->|no| D{Chart defaults / distribution docs?}
-    D -->|yes| OV[charts/forgejo.rezuscloud overlay]
+    D -->|yes| OV[charts/forgejo-monorepo overlay]
     D -->|no| M{Sync / build maintenance?}
     M -->|yes| WF[.github/workflows or .github/fork]
     M -->|no| NEW[additive path under an existing additive root]
@@ -33,7 +33,7 @@ flowchart TD
 ## 2. Additive path (the common case)
 
 New directories/files under existing additive roots — `staging/`, `cmd/fj/`,
-`charts/forgejo.rezuscloud/` — can never conflict with an upstream merge, because upstream has none of
+`charts/forgejo-monorepo/` — can never conflict with an upstream merge, because upstream has none of
 these paths.
 
 Rules that keep the additive layer clean:
@@ -81,7 +81,7 @@ Nothing ships until it's part of a build the workflows actually run:
 |---|---|---|
 | server image | `dev-build.yml` / `release.yml` from `Dockerfile(.rootless)` | automatic — root module |
 | `fj` binary | `release.yml` from `./cmd/fj` | automatic — staging + cmd |
-| chart | `release.yml` packaging `charts/forgejo` | overlay values only, via [[how-to-re-vendor-the-chart]] |
+| chart | `release.yml` packaging `charts/forgejo-monorepo` | overlay values only, via [[how-to-re-vendor-the-chart]] |
 
 ## 6. Before you PR
 

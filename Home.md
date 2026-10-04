@@ -43,7 +43,7 @@ flowchart LR
 | Platform (server) | root module `forgejo.org` | [[reference-repository-map]] |
 | CLI — API client | `staging/src/forgejo.org/client-go` | [`staging/README.md`](https://github.com/rezuscloud/forgejo-monorepo/blob/HEAD/staging/README.md) |
 | CLI — commands + binary | `staging/src/forgejo.org/fj` + `cmd/fj` | [`staging/README.md`](https://github.com/rezuscloud/forgejo-monorepo/blob/HEAD/staging/README.md) |
-| Chart | `charts/forgejo` + `charts/forgejo.rezuscloud` | `charts/forgejo.rezuscloud/REZUSCLOUD.md` |
+| Chart | `charts/forgejo-monorepo` + `charts/forgejo-monorepo` | `charts/forgejo-monorepo/REZUSCLOUD.md` |
 | Upstream sync + builds | `.github/workflows/` + `.github/fork/` | [[reference-workflows]] |
 
 ## Navigate (Diátaxis)

@@ -26,8 +26,8 @@ The single most useful mental filter in this repo:
 ```console
 staging/                    # in-tree Go modules: client-go + fj (CLI)
 cmd/fj/                     # the fj binary entrypoint (root module)
-charts/forgejo/             # vendored upstream forgejo-helm chart
-charts/forgejo.rezuscloud/  # Rezuscloud chart overlay + docs
+charts/forgejo-monorepo/             # vendored upstream forgejo-helm chart
+charts/forgejo-monorepo/  # Rezuscloud chart overlay + docs
 distributions/              # intentionally empty — see reference/versioning
 ```
 
@@ -75,9 +75,9 @@ merge drops them. Every patched upstream file must have such a signature ([[how-
 ## 5. Meet the chart layer
 
 ```console
-ls charts/forgejo/                   # upstream forgejo-helm chart, vendored verbatim
-ls charts/forgejo.rezuscloud/        # our overlay: REZUSCLOUD.md + values-rc-testing.yaml
-cat charts/forgejo.rezuscloud/REZUSCLOUD.md
+ls charts/forgejo-monorepo/                   # upstream forgejo-helm chart, vendored verbatim
+ls charts/forgejo-monorepo/        # our overlay: REZUSCLOUD.md + values-rc-testing.yaml
+cat charts/forgejo-monorepo/REZUSCLOUD.md
 ```
 
 The vendored chart is a **drop-in**: structurally identical to upstream, differing only in default image

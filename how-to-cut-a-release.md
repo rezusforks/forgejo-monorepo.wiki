@@ -28,7 +28,7 @@ git push origin vX.Y.Z-rezus.N
 |---|---|
 | server image | `ghcr.io/rezuscloud/forgejo:X.Y.Z-rezus.N` (+ fingerprint `…-<shortsha>`) |
 | `VERSION` | `X.Y.Z+rezus.N` (provenance is semver build metadata) |
-| chart | `oci://ghcr.io/rezuscloud/charts/forgejo:<chart-version>` (chart = app + 2, upstream forgejo-helm convention) |
+| chart | `oci://ghcr.io/rezuscloud/charts/forgejo-monorepo:<chart-version>` (chart = app + 2, upstream forgejo-helm convention) |
 | `fj` binary | built from `./cmd/fj`, attached to the release |
 
 4. **Verify:**

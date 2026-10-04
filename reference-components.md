@@ -10,8 +10,8 @@ directory, one artifact, one source of truth. **Nothing spans two rows.**
 | 1 | **Platform** (Forgejo server) | Go | root module `forgejo.org`, `cmd/gitea` | container image `ghcr.io/rezuscloud/forgejo` | nothing of ours — **does not import the staging modules** |
 | 2 | **API client** | Go module | `staging/src/forgejo.org/client-go` | library (+ generated `fj` commands/tests) | the swagger template (its source of truth) |
 | 3 | **CLI library + binary** | Go module + root entrypoint | `staging/src/forgejo.org/fj` + `cmd/fj` | `fj` binary (release attachment) | client-go |
-| 4 | **Vendored chart** | Helm | `charts/forgejo` | OCI chart `ghcr.io/rezuscloud/charts/forgejo` (packaged by release) | image from #1 |
-| 5 | **Chart overlay** | docs + values | `charts/forgejo.rezuscloud` | non-production overlay + chart docs | #4 |
+| 4 | **Vendored chart** | Helm | `charts/forgejo-monorepo` | OCI chart `ghcr.io/rezuscloud/charts/forgejo-monorepo` (packaged by release) | image from #1 |
+| 5 | **Chart overlay** | docs + values | `charts/forgejo-monorepo` | non-production overlay + chart docs | #4 |
 | 6 | **Maintenance** | bash + YAML data | `.github/workflows/` + `.github/fork/` | the daily sync, the channels, releases | everything above |
 
 ## Boundary rules (machine-checked, not aspirational)
@@ -22,7 +22,7 @@ directory, one artifact, one source of truth. **Nothing spans two rows.**
 2. **Staging modules never import server internals** — they consume the API surface (client-go) like any
    external consumer.
 3. **Overlay ⊄ vendored chart** — Rezuscloud values live in the overlay; the vendored chart stays a drop-in
-   (proved by `hack/sync-forgejo-chart.sh` re-applying only the three deltas).
+   (proved by `the vendor-bump workflow (chart)` re-applying only the three deltas).
 4. **Maintenance is generic; the fork is data** — `sync.yml`'s only fork-specific datum is the `ROWS` mapping
    table; `sync-validate.sh`'s only fork-specific data are the `SIGNATURES` and the build list. Adding a
    release line or a signature is a data edit, never a script edit.

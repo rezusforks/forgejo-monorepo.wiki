@@ -57,7 +57,7 @@ Three guards over `runner/` (added with the subtree-maintenance milestone, fork 
 
 Triggers: PRs/pushes touching `runner/**`, `runners/**`, the guard scripts, or the workflow (pristine+govulncheck+lag); daily cron (lag) and Monday cron (pristine+govulncheck, fresh CVE DB); dispatch with an `only` input for triage.
 
-Ops lessons encoded here: the #90 "byte-identical" proof compared the *working tree* — upstream's own `runner/.gitignore` (`.env`, `forgejo-runner*`, `dist/`, caches) silently swallowed 137 real files at `git add` time, which the guard caught on its first CI run. `hack/sync-runner.sh` now stages with `git add -A -f` (safe: the script rebuilds `runner/` from scratch), and the pristine check documents that dev trees need `git clean -Xd runner/` to match CI.
+Ops lessons encoded here: the #90 "byte-identical" proof compared the *working tree* — upstream's own `runner/.gitignore` (`.env`, `forgejo-runner*`, `dist/`, caches) silently swallowed 137 real files at `git add` time, which the guard caught on its first CI run. `the vendor-bump workflow (runner)` now stages with `git add -A -f` (safe: the script rebuilds `runner/` from scratch), and the pristine check documents that dev trees need `git clean -Xd runner/` to match CI.
 
 ## `release.yml` — the stable channel
 

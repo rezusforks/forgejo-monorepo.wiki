@@ -1,55 +1,34 @@
-# How-to — re-vendor the chart
+**Task:** pull a new upstream `forgejo-helm` chart into `charts/forgejo-monorepo` while preserving the Rezuscloud patches, contracts and release line.
 
-**Task:** pull a new upstream `forgejo-helm` chart into `charts/forgejo` while preserving the Rezuscloud
-differences. The vendored chart must stay a **drop-in** — structurally identical to upstream, differing only
-in default image repository, `Chart.appVersion`, and chart version.
+The chart is a **single directory** — `charts/forgejo-monorepo/` — holding the vendored upstream tree *and* the contract files at its root (`UPSTREAM_CHART` pin, `PATCHES.yaml` delta declaration, `REZUSCLOUD.md`, `values-rc-testing.yaml`).
 
-## What's ours vs upstream in `charts/`
-
-| Path | Owner | Survives re-vendor? |
-|---|---|---|
-| `charts/forgejo/` (Chart.yaml, templates/, docs/, …) | upstream forgejo-helm, vendored | refreshed from upstream |
-| default image repo + appVersion + chart version | our deltas | **re-applied by the script** |
-| `charts/forgejo.rezuscloud/` (REZUSCLOUD.md, values-rc-testing.yaml) | ours | **preserved, untouched** |
-
-Rezuscloud *values* never live in the vendored chart — they live in the overlay or in the values supplied by
-whoever deploys. That separation is what makes re-vendoring mechanical.
-
-## Procedure
+## The native way (no repo scripts)
 
 ```console
-git switch -c rz/chart-revendor origin/HEAD
-bash hack/sync-forgejo-chart.sh          # re-pulls upstream chart, re-applies our deltas
+gh workflow run vendor-bump.yml -f component=chart -f version=17.1.5
 ```
 
-Then review what actually changed:
+The [vendor-bump workflow](https://github.com/rezuscloud/forgejo-monorepo/actions/workflows/vendor-bump.yml) pulls the upstream chart, restores the preserve-list, re-applies the declared patches, carries the local chart version/appVersion across the swap, updates the pin, lints, and opens a PR.
 
-```console
-git diff --stat
-git diff charts/forgejo/Chart.yaml       # version/appVersion bumps + our defaults intact
-```
+## What the workflow guarantees
 
-Check the invariants:
+| Artifact | Fate |
+|----------|------|
+| `charts/forgejo-monorepo/` (Chart.yaml, templates/, docs/, …) | upstream forgejo-helm, refreshed |
+| `PATCHES.yaml`, `UPSTREAM_CHART`, `REZUSCLOUD.md`, `values-rc-testing.yaml` | preserved untouched |
+| `charts/` (dependency tarballs) | restored across the swap |
+| local chart `version` / `appVersion` | preserved (chart N+2 → app N, set at release time) |
 
-- `Chart.yaml`: version follows the **chart = app + 2 convention** (upstream forgejo-helm numbering),
-  `appVersion` matches the Forgejo build line, image repository is `ghcr.io/rezuscloud/forgejo`
-- our three deltas (image repo, appVersion, chart version) present; everything else byte-equal to upstream
-  modulo the new upstream version
-- `charts/forgejo.rezuscloud/` untouched by the diff
+## Verify the PR
 
-Commit (`RZ/chart: re-vendor forgejo-helm <upstream-version>`), PR against the release branch. The chart
-ships on the next release ([[how-to-cut-a-release]]) — `release.yml` packages `charts/forgejo` and derives
-its version from the tag.
+- The vendored-guards **chart** job runs on the PR and must be green: every difference vs the pinned upstream declared in `PATCHES.yaml`, signatures present, `helm lint` + `helm template` render.
+- `git diff charts/forgejo-monorepo/Chart.yaml` — expect only the upstream-delta; our identity (name `forgejo-monorepo`, home/sources, versions) intact.
 
-## If upstream changed a template we care about
+## After merge
 
-Template changes arrive as normal vendored diffs — review them like any upstream change (breaking value
-renames surface here). Deployment-affecting changes should be called out in the PR for consumers of the
-chart.
+The result ships on the next release ([[how-to-cut-a-release]]) — `release.yml` packages `charts/forgejo-monorepo` and derives the chart version from the tag (chart = app + 2, upstream forgejo-helm convention).
 
-## What NOT to do
+## Don'ts
 
-- **Don't hand-edit `charts/forgejo/`** to add Rezuscloud behavior — that's overlay/values territory; a
-  hand-edited vendored file silently rots until the next re-vendor drops it.
-- **Don't bump the chart version by hand** — it's derived at release time from the tag; the vendored
-  `Chart.yaml` carries the *default* only.
+- **Don't hand-edit the vendored tree** to add Rezuscloud behavior — that's values territory; a hand-edit makes the guard RED until declared in `PATCHES.yaml` or reverted.
+- **Don't bump the local chart version here** — it follows the release tag.

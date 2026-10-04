@@ -16,7 +16,7 @@ Before writing code, classify it — the most important step in this tutorial. T
 |---|---|---|
 | Server behavior | upstream files | **yes — needs a signature; avoid if an additive option exists** |
 | CLI command / API client surface | `staging/src/forgejo.org/fj` or `client-go` | never |
-| Chart defaults / distribution docs | `charts/forgejo.rezuscloud/` | never |
+| Chart defaults / distribution docs | `charts/forgejo-monorepo/` | never |
 | Sync/build maintenance logic | `.github/workflows/`, `.github/fork/` | never |
 
 For this tutorial we add a **new `fj` subcommand** (the additive path — the common case).

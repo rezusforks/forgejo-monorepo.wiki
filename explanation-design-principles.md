@@ -7,7 +7,7 @@ enforcement is a comment.
 ## 1. Additive paths over patched files
 
 **Rule:** new capabilities go in paths upstream doesn't have (`staging/`, `cmd/fj/`,
-`charts/forgejo.rezuscloud/`). Upstream files are patched only when there is no additive
+`charts/forgejo-monorepo/`). Upstream files are patched only when there is no additive
 option.
 
 **Enforced by:** upstream literally lacks these paths — a merge cannot conflict with them.
@@ -67,7 +67,7 @@ signature, new runner platform = new data.
 **Rule:** the vendored chart is upstream forgejo-helm, differing only in three declared deltas (image repo,
 appVersion, chart version). Rezuscloud behavior lives in the overlay and consumer values.
 
-**Enforced by:** `hack/sync-forgejo-chart.sh` re-applies exactly the three deltas; `REZUSCLOUD.md` and
+**Enforced by:** `the vendor-bump workflow (chart)` re-applies exactly the three deltas; `REZUSCLOUD.md` and
 `values-rc-testing.yaml` are preserved across re-vendors. A hand-edited vendored file is invisible to the
 script and dies at the next re-vendor.
 
