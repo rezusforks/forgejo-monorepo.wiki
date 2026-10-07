@@ -28,7 +28,7 @@ staging/                    # in-tree Go modules: client-go + fj (CLI)
 cmd/fj/                     # the fj binary entrypoint (root module)
 charts/forgejo-monorepo/             # vendored upstream forgejo-helm chart
 charts/forgejo-monorepo/  # Rezuscloud chart overlay + docs
-distributions/              # intentionally empty — see reference/versioning
+# (distributions/ was retired — versioning is tag-derived; see reference-versioning)
 ```
 
 Confirm the delta yourself — every maintenance commit carries the `RZ/` subject prefix:

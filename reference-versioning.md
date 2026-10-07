@@ -2,7 +2,7 @@
 
 **Model: upstream-identity versioning.** The fork mints no version of its own. Identity is the upstream
 version; everything else is provenance. There are no hand-edited version files and no hand-bumped counters
-anywhere in the tree (`distributions/` is empty on purpose — its former hand-edited `.env` files are the
+anywhere in the tree (the retired `distributions/` dir's former hand-edited `.env` files are the
 cautionary tale that motivated the model).
 
 All concrete numbers below are placeholders (`X.Y.Z` = the upstream version on the tracked line,
@@ -39,7 +39,7 @@ flowchart LR
 ```
 
 Neither channel stores anything: dev-build discovers the identity live from upstream tags at every build;
-release derives everything from the tag that triggered it. `distributions/` exists only to document that
+release derives everything from the tag that triggered it.
 this used to be done wrong.
 
 ## Major transitions

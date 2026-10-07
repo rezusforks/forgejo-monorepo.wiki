@@ -38,7 +38,7 @@ gh run watch                       # the release run
 gh release view vX.Y.Z-rezus.N
 ```
 
-There is no version file to edit anywhere — `distributions/` is intentionally empty (its history is the
+There is no version file to edit anywhere (the retired `distributions/` dir's history is the
 cautionary tale; [[reference-versioning]]).
 
 ## Notes for channel consumers

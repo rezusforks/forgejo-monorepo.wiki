@@ -42,7 +42,7 @@ upstream touches a route.
 **Rule:** identity comes from upstream tags (live lookup), channels from build events (run numbers), chart
 versions from a convention (app + 2). No file anywhere holds a version to bump.
 
-**Enforced by:** `distributions/` — the former home of hand-edited version files — is empty and documented
+**Enforced by:** `charts/forgejo-monorepo` — the former home of hand-edited version files — is empty and documented
 as a monument. The release workflow *only* derives.
 
 **Anti-pattern:** "just bump the version file this once". Every stored version becomes a second source of
