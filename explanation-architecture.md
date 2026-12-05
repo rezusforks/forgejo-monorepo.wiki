@@ -43,6 +43,10 @@ Why this shape (borrowed wholesale from Kubernetes `staging/`):
   at merge time.
 - **The server stays pristine.** Separate import trees mean the server build never links CLI/client
   dependencies; upstream's dependency surface is untouched (the whole point of "ours is additive").
+- **Commands and their tests are one derivation.** `gen/polish.json` describes a command (operation,
+  flags, rendering) and its test (values, expected output, raw-API post-condition) together; the generator
+  derives everything else and refuses what it cannot carry. The procedure is
+  [[how-to-expose-an-api-feature-in-fj]].
 - **External consumption stays possible.** The modules are publishable standalone (`replace` only binds the
   in-tree checkout), like `k8s.io/client-go`.
 

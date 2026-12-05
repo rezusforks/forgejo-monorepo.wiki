@@ -43,7 +43,10 @@ Rules that keep the additive layer clean:
 - **Respect the module boundary.** Code in `staging/src/forgejo.org/fj` imports `forgejo.org/client-go` (via
   the relative staging replace), never the server's internals, never `gitea` packages.
 - **Generate rather than write, when surface is derivable.** API-touching commands come from the swagger
-  template regen ([[tutorials-first-change]], step 2). Hand-written API plumbing drifts from the server.
+  template regen ([[tutorials-first-change]], step 2) and are described, not coded: an operation becomes an
+  `fj` command and its live test through `client-go/gen/polish.json`
+  ([[how-to-expose-an-api-feature-in-fj]]). Hand-written API plumbing drifts from the server; the pattern
+  ends with a check list every implementation runs.
 
 ## 3. New staging module (only for a genuinely new artifact type)
 

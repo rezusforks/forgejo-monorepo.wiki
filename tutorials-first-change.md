@@ -28,7 +28,9 @@ git switch -c rz/my-first-change origin/HEAD
 ```
 
 Most client-facing surface is **generated from the swagger template**. If your command wraps an API route,
-extend the template semantics by regenerating (the generator lives in the client-go staging module):
+describe it in the descriptor and regenerate — the full procedure, with the test that generates with it and
+the check list that follows, is [[how-to-expose-an-api-feature-in-fj]]; the generator lives in the
+client-go staging module:
 
 ```console
 # regen SDK + CLI commands + integration tests from the swagger template
