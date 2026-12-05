@@ -50,8 +50,13 @@ root edit). The anatomy, all optional unless noted:
 - `params` — query params as flags; `default` for string flags.
 - `consts` — integer query params with fixed values (`page`, `limit`).
 - `body` / `bodyConst` — option-struct fields (JSON names) as flags or fixed values; `required` and
-  `default` (strings) as on params. `extra` on the group mounts hand-written cobra constructors — see
-  step 5.
+  `default` (strings) as on params. `required` renders as ONE mechanism family: cobra's
+  required-flagging (the listing, --help's Required Flags section and the one-line usage on a refusal
+  all read the same annotation) plus a generated empty-value check for the flag present with an empty
+  value — a decision per field, never a client-wide rule, because the server accepts an empty value for
+  some required params (contents with an empty filepath lists the repo root). `required` on a bool/int
+  field is refused — such a flag always carries a value, so nothing could ever report it missing.
+  `extra` on the group mounts hand-written cobra constructors — see step 5.
 - `empty` — the line printed when there is nothing to list.
 - `row` — one printf per element of an array return; `entries` — the same over a field of a page
   object (`UserSearchResults.data`); `lines` — printf lines for a single-object return, each optionally
@@ -78,8 +83,9 @@ test-specific:
   carry (name them — usually `{ID}`), `query`, `status` (404 after a delete), `contains`, or `rowCount`
   (stdout lines == the array's length — the parity proof for page 1 of a global collection such as
   `org list`, where membership of a just-seeded entity is not guaranteed).
-- `fail` — the command must exit non-zero with this on stderr (a missing required flag). Nothing else
-  may accompany it.
+- `fail` — the command must exit non-zero with this on stderr. The text must be what a mechanism
+  produces: `required flag(s) "x" not set` for an absent required flag, `--x is required` only when the
+  scenario passes `--x ""` (an absent flag is reported the other way). Nothing else may accompany it.
 
 **Placeholders** resolve wherever a test states a value: `{Field}` from the fixture set, `{ID}` from the
 first `#N` the command prints, `{Unique}` a per-case token no earlier run has used (a host-scoped create
@@ -95,8 +101,9 @@ a GET; a post-condition reading an entity the command's path does not carry with
 table would resolve it to the *seeded* one — a vacuous assertion); a flag unknown to the descriptor; a
 placeholder naming no field; `{ID}` as an arg or a flag value (the command has not run yet); `fail`
 combined with `expect`/`after`; `rowCount` on a single-object return; a query `after` param that is not
-one; a `testSkips` entry naming no command. A refusal is the pattern telling you the test cannot state
-what you meant — fix the block, never bypass it.
+one; a `testSkips` entry naming no command; `required` on a bool/int body field (a check that cannot
+fail is not a rule). A refusal is the pattern telling you the test cannot state what you meant — fix
+the block, never bypass it.
 
 ## 4. Regenerate and check
 
@@ -152,4 +159,4 @@ Every change that goes through this pattern ends with this list — it is the PR
 Related: why the CLI is generated from the server's own template — [[explanation-architecture]]; where a
 change belongs — [[how-to-add-a-feature]]; the boundary rules — [[reference-components]].
 
-<!-- v1 -->
+<!-- v2 -->
