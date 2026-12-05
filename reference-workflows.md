@@ -41,11 +41,15 @@ Identity is discovered live from upstream tags (the branch name supplies the lin
 
 ## `ci.yml` — per-PR validation
 
-Every PR (+ pushes to `rezus/forgejo`) runs the `fj` CLI integration suite against a **throwaway vanilla Forgejo
-container** (upstream image at the current upstream patch of the tracked line — 16.0.3 since upstream dropped the 16.0.2 registry tag on 2026-08-20, fork #84) started fresh per run — an ephemeral instance lets the suite exercise
-read **and** write commands (create issue/PR/release/tag, comment, merge, delete) with zero risk to real servers. The
-fork's server code is byte-identical upstream, so this validates the staging modules (`client-go` SDK + `fj`) against the
-real API surface. Timeout 20 min.
+Every PR, and every push to a trunk line, runs up to three jobs on the self-hosted runner, cheapest first:
+
+| job | what | when |
+|---|---|---|
+| `scope` | one `git diff` from the PR's merge-base with its base branch (a trunk push: the branch's previous tip; a manual run: always code) decides whether anything but `*.md` changed | always (~5 s) |
+| `feature-matrix` | the addon-feature obligation matrix (`.github/fork/features.yaml`) on this checkout | only on code |
+| `integration` | the generated layer is current (`regen.sh` drift check) → the hermetic tier (`test-delta.sh`) → the `fj` integration suite against a **container built from this checkout**, started fresh per run | only on code |
+
+A documentation-only change therefore shows `scope: success` with the other two `skipped` — an explicit record instead of ~19 min on the single runner, and never silence (a trigger-level `paths-ignore` would leave no run at all). The ephemeral instance lets the suite exercise read **and** write commands (create issue/PR/release/tag, comment, merge, delete) with zero risk to real servers; the server image comes from the checkout, so the suite validates the staging modules against the fork's own API surface. Timeouts: `scope` 5 min, `feature-matrix` 10, `integration` 45 (the suite takes 12–19 depending on the host). One run per ref: a newer pull-request push cancels the older run; trunk pushes keep their own record.
 
 ## `vendored-guards.yml` — vendored-tree rot detection
 
