@@ -40,9 +40,10 @@ answers the fork's question: who owns which path.
 
 | Branch | Role |
 |---|---|
-| `rezus/forgejo-<major>` (one per line; the current one is the repo default) | release branch — upstream line + our delta; only green merges land here |
-| `conflict/<theirs>-<date>` | transient, created by sync on conflicts; resolved via PR, then absorbed |
-| feature branches (`rz/…`) | normal development; merge into the release branch |
+| `rezus/dev` | the **delta trunk** — fork-side development lands here (PRs base it; the dev-workflow declaration names it as the working base). Every sync walk merges it into each release line after the upstream merge (`RZ/sync: merge trunk …`), same gates — so a capability added once exists on every major. Not the forge default: that is deliberately the release line (what prod runs). |
+| `rezus/forgejo-<major>` (one per tracked line; the fleet runs the newest) | release branch — upstream line + the trunk delta. Written by the machinery (sync walks, trunk merges) and by merges; never by hand. |
+| `conflict/<theirs>-<date>`, `conflict/trunk-rezus-<line>` | transient, created by the machinery when a merge (upstream or trunk→line) conflicts; resolved via PR, then absorbed |
+| feature branches (`rz/…`, `<type>/<issue#>-<slug>`) | normal development; merge into the delta trunk (`rezus/dev`) |
 
 Component responsibilities and boundaries: [[reference-components]]. Why the tree is shaped this way:
 [[explanation-architecture]].
