@@ -5,7 +5,7 @@ Protocol](https://modelcontextprotocol.io) tools — without hand-writing a tool
 `fj-mcp` is the monorepo's MCP server: a **second consumer** of the chain in
 [[how-to-expose-an-api-feature-in-fj]]. Nothing about an operation is written twice.
 
-**Status: designed, not yet implemented** — tracked in
+**Status: implemented** (2026-12-08) — tracked in
 [issue #206](https://github.com/rezusforks/forgejo-monorepo/issues/206). The phase table is the live
 record: update it in the same change that moves the code, like §6 of the `fj` page says.
 
@@ -22,25 +22,34 @@ Two existing servers were surveyed (2026-12-05) and neither is the model:
 - `forgejo-mcp` (b4mad/agentic-forges) — hand-written: community SDK, a third-party Forgejo SDK, its
   own HTTP layer. The bolt-on shape this monorepo exists to avoid.
 
-**The stack:** official `github.com/modelcontextprotocol/go-sdk` (Google-maintained; v1.9, spec
-2026-07-28, Go 1.26+ — matches our modules), new staging module `staging/src/forgejo.org/fj-mcp` +
-root `cmd/fj-mcp`, consuming `client-go` exactly like `fj` does. stdio transport first; auth reuses
-fj's key store / env; **read-only mode** hides mutating methods — the same mutation classification
-the test harness already derives.
+**The stack:** official `github.com/modelcontextprotocol/go-sdk` (Google-maintained; v1.9.1, Go
+1.26-compatible), server code in the fj module — `fj/pkg/mcp` with binary `cmd/fj-mcp` — consuming
+`client-go` exactly like `fj` does. The originally sketched separate `fj-mcp` staging module was
+dropped during implementation, for two structural reasons: fj's key store lives under
+`fj/internal/` (unimportable from a sibling module), and the generated MCP cases run in fj's
+integration package, where the fixture graph already lives — one module carries both binaries
+without coupling `pkg/mcp` to `pkg/cmd`. stdio transport; auth precedence `--token` → fj key store
+(`fj auth login`'s store) → `FORGEJO_TOKEN`, host from `--host`/`FORGEJO_HOST`; **read-only mode**
+(`--read-only`) hides mutating methods at registration — the same mutation classification the test
+harness already derives.
 
 ## 1. The chain — one more node
 
 ```mermaid
 flowchart LR
-    D[client-go/gen/polish.json<br/>the descriptor] ==>|go run ./gen<br/>-mcp-out| M[fj-mcp/pkg/mcp/zz_generated_mcp.go<br/>tools + methods + schemas]
+    D[client-go/gen/polish.json<br/>the descriptor] ==>|go run ./gen<br/>-mcp-out| M[fj/pkg/mcp/zz_generated_mcp.go<br/>tools + methods + schemas + handlers]
     S[client-go/spec/swagger.json] -.->|op = operationId| D
-    M ==>|NewInMemoryTransports| T[zz_generated_mcp_case_test.go<br/>the methods' tests]
-    F[fixtures_test.go<br/>fixture graph] -.->|fields + needs| T
-    T ==>|runs on| L[a live Forgejo]
+    D ==>|-mcp-test-out| T[fj/tests/integration/<br/>zz_generated_mcp_test.go<br/>the cases' table]
+    F[fixtures_test.go<br/>fixture graph] -.->|fxClone namespace| H[mcp_case_test.go<br/>the harness]
+    M ==>|NewInMemoryTransports| H
+    H ==>|runs on| L[a live Forgejo]
 ```
 
-The same generator, one more flag (`-mcp-out`, `-mcp-test-out`), the same hermetic contract: what the
-generator derives must re-render byte-identical, or CI refuses the tree.
+The same generator, one more flag pair (`-mcp-out`, `-mcp-test-out`), the same hermetic contract:
+what the generator derives must re-render byte-identical, or CI refuses the tree. The table is
+planned by `planPolishTests` — the same plan as the CLI suite — so one descriptor edit extends both
+surfaces and both suites together, and the MCP suite's fixture namespace is a `fxClone` seeded with
+the union of the cases' needs (the CLI suite mutates its shared graph; the MCP table runs after it).
 
 ## 2. The mapping
 
@@ -48,15 +57,19 @@ generator derives must re-render byte-identical, or CI refuses the tree.
 |---|---|
 | group (`issue`, `pr`, `user`, `org`, `milestone`, `review`, `status`) | one **tool** named after the group |
 | command in the group | a value of the tool's `method` enum |
-| `args` | required schema properties |
-| `params` | optional schema properties |
+| `args` | schema properties, required — enforced by the handler |
+| `params` | optional schema properties (a string `default` becomes the handler's fallback and the schema's `default`) |
 | `consts` | server-side constants — kept **out** of the tool schema |
+| body `required: true` | enforced by the handler before the call (the CLI's `requiredText` semantic: missing **or empty** refuses) |
 | `op` (swagger operationId) | handler calling the client-go method |
 | output | JSON text of the API response; the CLI's rendered `lines` stay CLI-only |
-| `extra` (`newPrStatusCmd`…) | the seam: hand-written method handlers mount beside generated ones |
+| `Empty` / `entries` | the case's emptiness kind: a bare array answers `[]`; an entries field must be absent or empty (the server omits empty arrays) |
+| `extra` (`newPrStatusCmd`…) | the seam: hand-written method handlers mount beside generated ones; the harness has its own seam for single-namespace lifecycle (pr/create's PR-less head branch, pr/merge's settle wait) |
 
-Errors map to `tools/call` results with `isError: true`; malformed requests stay JSON-RPC errors (the
-gitea-mcp convention).
+One consolidated tool cannot express per-method requiredness in schema `required` (the properties
+are a union), so requiredness is **handler-enforced** with a clear `isError` message — the same
+contract the CLI's required-flag surface states. Errors map to `tools/call` results with
+`isError: true`; only a malformed arguments payload is a JSON-RPC error (the gitea-mcp convention).
 
 ## 3. The testing contract — like the CLI
 
@@ -64,10 +77,11 @@ gitea-mcp convention).
    `zz_generated_mcp.go` fails CI like any generated file.
 2. **Generator unit tests** — every new derivation and refusal pinned; `TestPolishPlannerRefuses`
    grows.
-3. **Contract test in fj-mcp** — properties, not snapshots: every descriptor group has a tool, every
-   command a method, **method set == descriptor set** (parity both directions), schemas match the
-   derivation, read/write split matches the mutation classification, README's tool table
-   test-pinned.
+3. **Contract test in `fj/pkg/mcp/contract_test.go`** — properties, not snapshots: every descriptor
+   group has a tool, every command a method, **method set == descriptor set** (parity both
+   directions, read from `gen/polish.json` at test time), schemas carry the method enum and the
+   owner/repo requirement, read-only mode over the real protocol exposes no mutating method and
+   hides none of the reads.
 4. **Generated integration cases** — one per descriptor command via `NewInMemoryTransports()`:
    in-process MCP client ↔ server, server → client-go → the same throwaway container; refusal cases
    assert `isError`; same fixtures graph (`fxOrg`, `fxPull`, `fxPRBranch`, `fxUserRepo`), `{Unique}`,
@@ -81,10 +95,10 @@ No new CI job: the cases run in the existing hermetic and integration tiers.
 
 | # | scope | status |
 |---|---|---|
-| 1 | `-mcp-out` target; `fj-mcp` module + `cmd/fj-mcp`; stdio; auth; read-only; drift gate | planned |
-| 2 | contract test; generated in-memory cases; feature-matrix evidence; README; wiki/AGENTS updated | planned |
-| 3 | pattern widenings discovered en route (generator/planner/harness only — never per tool) | planned |
-| follow-up | stateless HTTP transport + token passthrough | separate issue after 1–2 |
+| 1 | `-mcp-out`/`-mcp-test-out` targets; `fj/pkg/mcp` + `cmd/fj-mcp`; stdio; auth; read-only; drift gate | **done** (2026-12-08) |
+| 2 | contract test; 41 generated in-memory cases (live-green); feature-matrix `mcp:` evidence (62 checks); wiki/AGENTS updated | **done** (2026-12-08) |
+| 3 | pattern widenings discovered en route (generator/planner/harness only — never per tool): landed with 1–2 — required-body refusal, string defaults, mixed-scope refusal, FailToken derivation | **done** |
+| follow-up | stateless HTTP transport + token passthrough | separate issue |
 
 Out of scope for v1: HTTP transport, OAuth passthrough, MCP resources/prompts (tools capability only),
 polish `mcp:` description blocks.
