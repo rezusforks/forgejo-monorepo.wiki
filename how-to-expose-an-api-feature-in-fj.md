@@ -156,7 +156,7 @@ Every change that goes through this pattern ends with this list — it is the PR
 8. **Server misbehaved?** Pin the observed status (`apiExpectStatus`, `after.status`) so the suite keeps
    telling the truth, and file it upstream — the fork does not carry server behaviour differences.
 
-Related: why the CLI is generated from the server's own template — [[explanation-architecture]]; where a
+Related: the same chain emits the MCP server — [[how-to-expose-an-api-feature-in-fj-mcp]]; why the CLI is generated from the server's own template — [[explanation-architecture]]; where a
 change belongs — [[how-to-add-a-feature]]; the boundary rules — [[reference-components]].
 
 <!-- v2 -->

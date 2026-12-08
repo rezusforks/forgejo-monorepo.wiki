@@ -10,6 +10,7 @@ directory, one artifact, one source of truth. **Nothing spans two rows.**
 | 1 | **Platform** (Forgejo server) | Go | root module `forgejo.org`, `cmd/gitea` | container image `ghcr.io/rezuscloud/forgejo` | nothing of ours — **does not import the staging modules** |
 | 2 | **API client** | Go module | `staging/src/forgejo.org/client-go` | library + the generator (`gen/`: SDK, `fj` commands, tests — [[how-to-expose-an-api-feature-in-fj]]) | the swagger template (its source of truth) |
 | 3 | **CLI library + binary** | Go module + root entrypoint | `staging/src/forgejo.org/fj` + `cmd/fj` | `fj` binary (release attachment) | client-go |
+| 3b | **MCP server** (planned, [#206](https://github.com/rezusforks/forgejo-monorepo/issues/206)) | Go module + root entrypoint | `staging/src/forgejo.org/fj-mcp` + `cmd/fj-mcp` | `fj-mcp` binary — generated tools from the same descriptor | client-go |
 | 4 | **Vendored chart** | Helm | `charts/forgejo-monorepo` | OCI chart `ghcr.io/rezuscloud/charts/forgejo-monorepo` (packaged by release) | image from #1 |
 | 5 | **Chart overlay** | docs + values | `charts/forgejo-monorepo` | non-production overlay + chart docs | #4 |
 | 6 | **Maintenance** | bash + YAML data | `.github/workflows/` + `.github/fork/` | the daily sync, the channels, releases | everything above |

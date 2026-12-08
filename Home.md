@@ -51,6 +51,6 @@ flowchart LR
 | Quadrant | Pages | Read when |
 |---|---|---|
 | **Tutorials** (learning) | [[tutorials-explore-the-codebase]], [[tutorials-first-change]] | you're new here |
-| **How-to guides** (tasks) | [[how-to-keep-the-fork-updated]], [[how-to-resolve-a-sync-conflict]], [[how-to-add-a-feature]], [[how-to-expose-an-api-feature-in-fj]], [[how-to-cut-a-release]], [[how-to-re-vendor-the-chart]], [[how-to-test-a-build]] | you need to *do* something |
+| **How-to guides** (tasks) | [[how-to-keep-the-fork-updated]], [[how-to-resolve-a-sync-conflict]], [[how-to-add-a-feature]], [[how-to-expose-an-api-feature-in-fj]], [[how-to-expose-an-api-feature-in-fj-mcp]], [[how-to-cut-a-release]], [[how-to-re-vendor-the-chart]], [[how-to-test-a-build]] | you need to *do* something |
 | **Reference** (information) | [[reference-repository-map]], [[reference-components]], [[reference-versioning]], [[reference-workflows]] | you need to *look something up* |
 | **Explanation** (understanding) | [[explanation-architecture]], [[explanation-sync-model]], [[explanation-design-principles]] | you need to know *why* |

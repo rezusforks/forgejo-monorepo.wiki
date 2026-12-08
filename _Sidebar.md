@@ -9,6 +9,7 @@
 - [Resolve a sync conflict](how-to-resolve-a-sync-conflict)
 - [Add a feature](how-to-add-a-feature)
 - [Expose an API feature in `fj` (the generative pattern)](how-to-expose-an-api-feature-in-fj)
+- [Expose an API feature in `fj-mcp` (the MCP server)](how-to-expose-an-api-feature-in-fj-mcp)
 - [Cut a release](how-to-cut-a-release)
 - [Re-vendor the chart](how-to-re-vendor-the-chart)
 - [Test a build](how-to-test-a-build)
