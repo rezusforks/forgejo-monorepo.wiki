@@ -100,7 +100,23 @@ then someone debugs the disagreement.
 
 **Enforced by:** review; the additive layout keeps extension cheap, so there's rarely an excuse to create.
 
+## 10. Fork-side by default; upstream only on demand
+
+**Rule:** a fix for an upstream project's bug lands on our fork. Issues, PRs
+and patches go to this repository. An upstream PR is opened only when the owner
+explicitly asks for upstream work — never independently.
+
+**Enforced by:** review, and the `fork-maintenance` skill's contribution rule
+(canonical home, `skills/fork-maintenance/SKILL.md` — this page links, per
+principle 8, it does not restate the machinery).
+
+**Anti-pattern:** the "upstream first" reflex — patch upstream, then carry a
+fork-side twin while its PR waits for a maintainer. It creates a dependency we
+can't merge: unmerged the upstream PR changes nothing for us (we carry the delta
+regardless); merged it arrives on upstream's own release line through the sync
+chain anyway. Meanwhile it spends maintainer attention we did not ask for.
+
 ---
 
-These nine are the review vocabulary: when a diff adds a hardcoded branch name, a stored version, a copied
+These ten are the review vocabulary: when a diff adds a hardcoded branch name, a stored version, a copied
 block, or a second implementation of an existing export — one of these principles names the smell.

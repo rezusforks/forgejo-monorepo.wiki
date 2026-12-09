@@ -64,7 +64,11 @@ independently (like client-go and fj are). If that's you:
 
 When there is no additive option (a change *inside* upstream logic):
 
-1. keep the patch minimal and idiomatic for upstream review if possible
+1. keep the patch minimal. It is **ours, on the fork** — do not propose or open
+   an upstream PR alongside it; upstream work happens only on explicit owner
+   demand (see [[explanation-design-principles]], principle 10). An upstream
+   PR changes nothing for us: unmerged we still carry the delta; merged it
+   arrives through the sync chain on its own release line.
 2. **register it as a signature** — add a greppable, stable line from the patch to the `SIGNATURES` array
    in `.github/fork/sync-validate.sh`, so a merge that drops the delta fails loudly. The go.mod staging
    blocks are the existing example:
@@ -74,7 +78,8 @@ When there is no additive option (a change *inside* upstream logic):
 "go.mod|forgejo.org/fj => ./staging/src/forgejo.org/fj"
 ```
 
-3. every patched file increases future conflict surface — the count should trend down over time, never up
+3. every patched file increases future conflict surface — the count should trend
+   down over time, never up
 
 ## 5. Wire it into the artifacts
 
