@@ -29,6 +29,7 @@ generation time**, never rendered as a test that asserts nothing.
 | descriptor | `client-go/gen/polish.json` | groups → commands → `test` blocks; its `$comment` is the contract |
 | fixture graph | `fj/tests/integration/fixtures_test.go` | `fxNeeds` (the entity bitset) and `fixtureSet` (the fields a test may name) |
 | rule table | `fxRules` in `client-go/gen/main.go` | path param → fixture field + need, for the API parity suite and the command tests alike |
+| spec normalization | `dereferenceAliasDefs` in `client-go/gen/main.go` | bare-`$ref` definitions (upstream's `type Options Base` shape) are chased once, depth-capped, before any def-resolution site sees them — upstream refactors must never teach every site about an alias |
 | harness | `fj/tests/integration/command_case_test.go` | `runPolishCase`: executes one generated case |
 | checks | `.github/fork/regen.sh`, `.github/fork/test-delta.sh`, `ci.yml` | drift, the hermetic tier, the live suite |
 
