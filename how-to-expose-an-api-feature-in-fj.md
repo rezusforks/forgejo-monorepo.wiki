@@ -30,6 +30,7 @@ generation time**, never rendered as a test that asserts nothing.
 | fixture graph | `fj/tests/integration/fixtures_test.go` | `fxNeeds` (the entity bitset) and `fixtureSet` (the fields a test may name) |
 | rule table | `fxRules` in `client-go/gen/main.go` | path param → fixture field + need, for the API parity suite and the command tests alike |
 | spec normalization | `dereferenceAliasDefs` in `client-go/gen/main.go` | bare-`$ref` definitions (upstream's `type Options Base` shape) are chased once, depth-capped, before any def-resolution site sees them — upstream refactors must never teach every site about an alias |
+| path-param alias | `repoScopedOp`/`callArgs`/`shorthandFor` + the fxRules table | upstream renames `{owner}/{repo}` to `{username}/{reponame}` on newer paths (v18 projects); the generator recognizes the alias on repo-scoped ops only, and raw SDK commands are fed from the persistent `-r` through `adoptRepoFlag` — a different flag name cannot shadow the `r` shorthand |
 | harness | `fj/tests/integration/command_case_test.go` | `runPolishCase`: executes one generated case |
 | checks | `.github/fork/regen.sh`, `.github/fork/test-delta.sh`, `ci.yml` | drift, the hermetic tier, the live suite |
 
